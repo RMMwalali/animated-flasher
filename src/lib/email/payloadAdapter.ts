@@ -1,11 +1,12 @@
 import type { EmailAdapter } from 'payload'
 import { getConfig } from '@/lib/config'
+import { BRAND_DEFAULTS } from '@/lib/brand'
 
 /** Payload's own emails (password reset, etc.) through Postmark, or the log. */
 export const postmarkAdapter: EmailAdapter = () => ({
   name: 'postmark',
   defaultFromAddress: process.env.POSTMARK_FROM_EMAIL ?? 'no-reply@localhost',
-  defaultFromName: 'Ngina Trails and Safaris',
+  defaultFromName: BRAND_DEFAULTS.name,
   async sendEmail(message) {
     const to = Array.isArray(message.to) ? message.to.join(',') : String(message.to)
     const c = (await getConfig()).postmark

@@ -25,6 +25,7 @@ import { SiteSettings } from './globals/SiteSettings'
 import { withAudit } from './hooks/audit'
 import { postmarkAdapter } from './lib/email/payloadAdapter'
 import { env, features } from './lib/env'
+import { BRAND_DEFAULTS } from './lib/brand'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -50,7 +51,7 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: dirname },
-    meta: { titleSuffix: ' · Ngina back office', icons: [{ rel: 'icon', url: '/favicon.ico' }] },
+    meta: { titleSuffix: ` · ${BRAND_DEFAULTS.short} back office`, icons: [{ rel: 'icon', url: '/favicon.ico' }] },
     theme: 'light',
     avatar: 'default',
     dateFormat: 'd MMM yyyy',

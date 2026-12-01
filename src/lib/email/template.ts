@@ -1,5 +1,6 @@
 import { colors } from '@/lib/brand/tokens'
 import { env } from '@/lib/env'
+import { BRAND_DEFAULTS, brandLine, type Brand } from '@/lib/brand'
 
 export type EmailContent = {
   preheader?: string
@@ -15,7 +16,7 @@ export type EmailContent = {
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
 /** One simple, accessible, brand-coloured layout for every email. */
-export function renderEmail(c: EmailContent): { html: string; text: string } {
+export function renderEmail(c: EmailContent, brand: Brand = BRAND_DEFAULTS): { html: string; text: string } {
   const logo = `${env.SITE_URL}/brand/icon-192.png`
   const paras = c.paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${colors.deep}">${esc(p).replace(/\n/g, '<br>')}</p>`).join('')
   const facts = c.facts?.length
@@ -32,11 +33,11 @@ export function renderEmail(c: EmailContent): { html: string; text: string } {
 ${c.preheader ? `<div style="display:none;max-height:0;overflow:hidden">${esc(c.preheader)}</div>` : ''}
 <table role="presentation" width="100%" style="background:${colors.cream}"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" style="max-width:560px;background:${colors.paper};border-radius:16px;padding:32px">
-<tr><td><img src="${logo}" width="56" height="56" alt="Ngina Trails and Safaris" style="display:block;margin-bottom:24px;border-radius:12px">
+<tr><td><img src="${logo}" width="56" height="56" alt="${esc(brand.name)}" style="display:block;margin-bottom:24px;border-radius:12px">
 ${c.heading ? `<h1 style="margin:0 0 16px;font-size:26px;line-height:1.2;color:${colors.deep}">${esc(c.heading)}</h1>` : ''}
 ${paras}${facts}${button}${sig}
 </td></tr></table>
-<p style="max-width:560px;margin:16px auto 0;font:600 12px/1.5 Helvetica,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:${colors.tealInk}">Ngina Trails and Safaris · Diani Beach, Kenya</p>
+<p style="max-width:560px;margin:16px auto 0;font:600 12px/1.5 Helvetica,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:${colors.tealInk}">${esc(brandLine(brand))}</p>
 ${c.footerNote ? `<p style="max-width:560px;margin:8px auto 0;font-size:12px;line-height:1.5;color:${colors.deep}">${esc(c.footerNote)}</p>` : ''}
 </td></tr></table></body></html>`
   const text = [
@@ -46,7 +47,7 @@ ${c.footerNote ? `<p style="max-width:560px;margin:8px auto 0;font-size:12px;lin
     ...(c.button ? ['', `${c.button.label}: ${c.button.href}`] : []),
     ...(c.signature ? ['', c.signature] : []),
     '',
-    'Ngina Trails and Safaris · Diani Beach, Kenya',
+    brandLine(brand),
     ...(c.footerNote ? [c.footerNote] : []),
   ].join('\n')
   return { html, text }

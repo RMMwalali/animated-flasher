@@ -7,6 +7,7 @@ import { formatHours } from './hours'
 import { BrandLogo, LocationLine } from './Logo'
 import { LEGAL, MENU } from './nav'
 import { CookieSettingsLink } from './Consent'
+import { brandFrom } from '@/lib/brand'
 
 export function Footer({ settings }: { settings: SettingsVM }) {
   const year = new Date().getFullYear()
@@ -38,7 +39,7 @@ export function Footer({ settings }: { settings: SettingsVM }) {
         <div>
           <p className="eyebrow text-ochre">Find us</p>
           <address className="mt-4 grid gap-2 not-italic text-cream/90">
-            <span>{[a.street, a.locality, a.region].filter(Boolean).join(', ')}, Kenya</span>
+            <span>{[a.street, a.locality, a.region].filter(Boolean).join(', ')}, {brandFrom(settings).country}</span>
             {settings.email && <a className="link-u inline-flex w-fit items-center gap-2" href={`mailto:${settings.email}`}><Icon name="mail" size={18} />{settings.email}</a>}
             {settings.phone && <a className="link-u inline-flex w-fit items-center gap-2" href={`tel:${settings.phone.replace(/\s+/g, '')}`}><Icon name="phone" size={18} />{settings.phone}</a>}
             <span className="text-sm text-cream/75">{settings.hours.length > 0 ? `${formatHours(settings.hours).join(' · ')} (EAT)` : `Enquire any time · we reply within ${settings.responseTime || '24 hours'}`}</span>

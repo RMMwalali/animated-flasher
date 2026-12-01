@@ -2,6 +2,7 @@ import { TYPE_META } from '@/components/journeys/TripIndexPage'
 import { getDestinations, getPosts, getSettings, getTrips } from '@/lib/content'
 import { env } from '@/lib/env'
 import { visibleTrust } from '@/lib/trust'
+import { brandFrom } from '@/lib/brand'
 
 export const revalidate = 3600
 
@@ -14,7 +15,7 @@ export async function GET() {
   const lines = [
     `# ${s.businessName}`,
     '',
-    `> ${s.tagline}. Tour operator based in ${s.address.locality}, ${s.address.region}, Kenya. Safaris (Tsavo, Amboseli, Maasai Mara, Samburu, Lake Nakuru), coastal tours (Kisite-Mpunguti, Wasini, Mombasa, Watamu, Lamu) and walking trips (Shimba Hills, Kaya forests, Mount Kenya). Booking is request-to-book: guests send a request, Ngina confirms availability and price, then a deposit is paid by M-Pesa or card.`,
+    `> ${s.tagline}. Tour operator based in ${[s.address.locality, s.address.region].filter(Boolean).join(', ')}, ${brandFrom(s).country}. Destinations: ${destinations.map((d) => d.name).join(', ')}. Booking is request-to-book: guests send a request, ${brandFrom(s).short} confirms availability and price, then a deposit is paid by M-Pesa or card.`,
     '',
     s.email || s.phone ? `Contact: ${[s.email, s.phone].filter(Boolean).join(', ')}` : `Contact: ${u('/contact')}`,
     ...(trust.length ? ['', '## Licences & memberships', ...trust.map((t) => `- ${t.issuer ? `${t.issuer}: ` : ''}${t.name}${t.number ? ` (No. ${t.number})` : ''}`)] : []),
@@ -23,7 +24,7 @@ export async function GET() {
     ...trips.map((t) => `- [${t.title}](${u(`${TYPE_META[t.type].path}/${t.slug}`)}): ${t.days} days, ${price(t.priceFrom)}. ${t.summary}`),
     '',
     '## Destinations',
-    ...destinations.map((d) => `- [${d.name}](${u(`/destinations/${d.slug}`)}): ${d.summary}${d.distanceFromDiani ? ` From Diani: ${d.distanceFromDiani}.` : ''}`),
+    ...destinations.map((d) => `- [${d.name}](${u(`/destinations/${d.slug}`)}): ${d.summary}${d.distanceFromDiani ? ` From ${brandFrom(s).town}: ${d.distanceFromDiani}.` : ''}`),
     '',
     '## Guides',
     `- [Kenya eTA guide](${u('/kenya-eta')}): who needs an Electronic Travel Authorisation and how to apply.`,

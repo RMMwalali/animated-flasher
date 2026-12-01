@@ -1,6 +1,8 @@
 import type { GlobalConfig } from 'payload'
 import { admins, anyone } from '@/access'
 import { revalidateGlobal } from '@/hooks/revalidateGlobal'
+import { BRAND_DEFAULTS } from '@/lib/brand'
+import { resetBrandCache } from '@/lib/brand/server'
 import { coordsFromMapsUrl } from '@/lib/seo/text'
 
 /** Pin from a Google Maps link; short maps.app.goo.gl links are expanded first. */
@@ -27,8 +29,8 @@ export const SiteSettings: GlobalConfig = {
         {
           label: 'Business',
           fields: [
-            { name: 'businessName', type: 'text', required: true, defaultValue: 'Ngina Trails and Safaris' },
-            { name: 'tagline', type: 'text', defaultValue: 'Safaris and coastal journeys from Diani Beach, Kenya' },
+            { name: 'businessName', type: 'text', required: true, defaultValue: BRAND_DEFAULTS.name },
+            { name: 'tagline', type: 'text', defaultValue: `Safaris and coastal journeys from ${BRAND_DEFAULTS.town}, ${BRAND_DEFAULTS.country}` },
             { type: 'row', fields: [
               { name: 'email', type: 'email' },
               { name: 'phone', type: 'text', admin: { description: 'International format, e.g. +254 7XX XXX XXX' } },
@@ -37,7 +39,7 @@ export const SiteSettings: GlobalConfig = {
             {
               name: 'address', type: 'group',
               fields: [
-                { type: 'row', fields: [{ name: 'street', type: 'text' }, { name: 'locality', type: 'text', defaultValue: 'Diani Beach' }] },
+                { type: 'row', fields: [{ name: 'street', type: 'text' }, { name: 'locality', type: 'text', label: 'Town', defaultValue: BRAND_DEFAULTS.town }] },
                 { type: 'row', fields: [
                   { name: 'region', type: 'text', defaultValue: 'Kwale County' },
                   { name: 'postalCode', type: 'text' },
@@ -82,9 +84,9 @@ export const SiteSettings: GlobalConfig = {
               fields: [
                 { type: 'row', fields: [
                   { name: 'siteName', type: 'text', label: 'Site name in search results', admin: { description: 'The name shown above your results on Google. Leave empty to use the business name.' } },
-                  { name: 'alternateName', type: 'text', label: 'Also known as', admin: { description: 'Optional short name, e.g. "Ngina Safaris".' } },
+                  { name: 'alternateName', type: 'text', label: 'Also known as', admin: { description: 'The short name guests use for you (used in emails and the browser tab), e.g. "Ngina".' } },
                 ] },
-                { name: 'homeTitle', type: 'text', label: 'Home page title', maxLength: 70, admin: { description: 'The blue headline Google shows for your home page (about 60 characters). Leave empty for "Site name · Safaris and coastal tours from Diani Beach, Kenya".' } },
+                { name: 'homeTitle', type: 'text', label: 'Home page title', maxLength: 70, admin: { description: 'The blue headline Google shows for your home page (about 60 characters). Leave empty for "Site name · Safaris and coastal tours from <your town>".' } },
                 { name: 'defaultDescription', type: 'textarea', label: 'Home page description', maxLength: 200, admin: { description: 'Shown under your home page on Google (about 155 characters). Other pages describe themselves automatically.' } },
                 { type: 'row', fields: [
                   { name: 'siteIcon', type: 'upload', relationTo: 'media', label: 'Site icon', admin: { description: 'The small square logo next to your name in Google results and browser tabs. Square PNG, at least 512×512. Leave empty to use the elephant.' } },
@@ -212,6 +214,6 @@ export const SiteSettings: GlobalConfig = {
         return data
       },
     ],
-    afterChange: [revalidateGlobal],
+    afterChange: [revalidateGlobal, () => resetBrandCache()],
   },
 }

@@ -15,6 +15,8 @@ import { getSettings } from '@/lib/crm/settings'
 import { otherWaysToPayLines } from '@/components/booking/OtherWaysToPay'
 import { asAttachment, invoiceDocument, quoteDocument, type PdfFile } from '@/lib/pdf'
 import { dueActions, nextPayment, quoteState, travellerGaps } from './rules'
+import { brandLine, brandPlace, type Brand } from '@/lib/brand'
+import { currentBrand } from '@/lib/brand/server'
 
 const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number))
 const longDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Nairobi' }) : '-')
@@ -41,9 +43,9 @@ export async function attach(payload: Payload, make: () => Promise<PdfFile | nul
   }
 }
 
-function signatureOf(user: any): string {
-  if (!user) return 'The Ngina Trails and Safaris team\nDiani Beach, Kenya'
-  return user.signature || [user.name, user.title, 'Ngina Trails and Safaris · Diani Beach, Kenya'].filter(Boolean).join('\n')
+function signatureOf(user: any, b: Brand): string {
+  if (!user) return `The ${b.name} team\n${brandPlace(b)}`
+  return user.signature || [user.name, user.title, brandLine(b)].filter(Boolean).join('\n')
 }
 
 // ---------------------------------------------------------------- quotes
@@ -86,7 +88,7 @@ export async function sendQuoteToGuest(req: PayloadRequest, quoteId: number | st
         ['Valid until', longDate((data.validUntil as string) ?? quote.validUntil)],
       ],
       button: { label: 'View your trip plan', href: url },
-      signature: signatureOf(req.user),
+      signature: signatureOf(req.user, await currentBrand(req)),
       footerNote: 'This link is private to you. Please do not share it.',
     },
   })
@@ -196,7 +198,7 @@ export async function sendBookingConfirmation(req: PayloadRequest, bookingId: nu
         ...(booking.balanceDueDate ? ([['Balance due by', longDate(booking.balanceDueDate)]] as [string, string][]) : []),
       ],
       button: { label: depositLeft > 0 ? 'Open my trip page and pay the deposit' : 'Open my trip page', href: tripUrl(booking.portalToken) },
-      signature: signatureOf(null),
+      signature: signatureOf(null, await currentBrand(req)),
       footerNote: 'Questions? Just reply to this email.',
     },
   })
@@ -239,7 +241,7 @@ export async function requestPayment(req: PayloadRequest, bookingId: number | st
         ...otherWaysToPayLines(await getSettings(req), String(booking.reference)),
       ],
       button: { label: `Pay ${amountText}`, href },
-      signature: signatureOf(req.user),
+      signature: signatureOf(req.user, await currentBrand(req)),
       footerNote: 'Payments are processed securely by Paystack. We never see your card details.',
     },
   })
@@ -337,7 +339,7 @@ async function sendBalanceReminder(req: PayloadRequest, b: any) {
         'You can pay it securely from your trip page. If you have already paid by bank transfer, thank you: please ignore this email.',
       ],
       button: { label: 'Pay the balance', href: `${tripUrl(token)}#pay` },
-      signature: signatureOf(null),
+      signature: signatureOf(null, await currentBrand(req)),
     },
   })
   if (res.status === 'failed') throw new Error(res.error)
@@ -360,7 +362,7 @@ async function sendEtaReminder(req: PayloadRequest, b: any) {
         'Our eTA guide and your trip checklist are on your trip page.',
       ],
       button: { label: 'Open my trip page', href: tripUrl(token) },
-      signature: signatureOf(null),
+      signature: signatureOf(null, await currentBrand(req)),
       footerNote: 'eTA rules can change. Always check the official portal before you travel.',
     },
   })
@@ -384,7 +386,7 @@ async function sendDetailsReminder(req: PayloadRequest, b: any, missing: string[
         'It takes about two minutes on your trip page. If anything has changed, just reply to this email.',
       ],
       button: { label: 'Add traveller details', href: `${tripUrl(token)}#travellers` },
-      signature: signatureOf(null),
+      signature: signatureOf(null, await currentBrand(req)),
     },
   })
   if (res.status === 'failed') throw new Error(res.error)

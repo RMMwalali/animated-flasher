@@ -6,6 +6,7 @@ import { Icon } from '@/components/icons/Icon'
 import { sourceFor } from '@/lib/attribution'
 import { Honeypot, TextAreaField, TextField } from './fields'
 import { Turnstile } from './Turnstile'
+import { usePublicConfig } from '@/components/site/PublicConfig'
 
 const INTERESTS = [
   ['safari', 'Safari'], ['coast', 'Coast & beach'], ['marine', 'Snorkel & dhow'], ['walking', 'Walking'],
@@ -16,6 +17,7 @@ type Errors = Partial<Record<string, string>>
 
 /** Short enquiry form used on the home page, journey pages and contact page. */
 export function EnquiryForm({ ctaId, tripSlug, compact = false }: { ctaId: string; tripSlug?: string; compact?: boolean }) {
+  const { town } = usePublicConfig()
   const [startedAt] = useState(() => Date.now())
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [errors, setErrors] = useState<Errors>({})
@@ -67,7 +69,7 @@ export function EnquiryForm({ ctaId, tripSlug, compact = false }: { ctaId: strin
       <div role="status" className="grid gap-4 py-6">
         <Icon name="check" size={40} className="text-green" />
         <p className="font-display text-3xl font-medium">Asante! We have your enquiry.</p>
-        <p className="text-lg">A member of our Diani team will reply personally. We have sent a confirmation to your email.</p>
+        <p className="text-lg">A member of our {town} team will reply personally. We have sent a confirmation to your email.</p>
       </div>
     )
   }

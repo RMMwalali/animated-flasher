@@ -33,7 +33,7 @@ export const Destinations: CollectionConfig = {
           fields: [
             { type: 'row', fields: [
               { name: 'county', type: 'text' },
-              { name: 'distanceFromDiani', type: 'text', admin: { description: 'e.g. "approx. 160 km / 3 h by road"' } },
+              { name: 'distanceFromDiani', type: 'text', label: 'Distance from your base', admin: { description: 'From your home town, e.g. "approx. 160 km / 3 h by road"' } },
               { name: 'altitude', type: 'text' },
             ] },
             { type: 'row', fields: [

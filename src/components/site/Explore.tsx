@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { Icon } from '@/components/icons/Icon'
+import { BRAND_DEFAULTS } from '@/lib/brand'
 
 /** Circular compass button with a slowly rotating text ring. */
-export function ExploreButton({ href = '/destinations', label = 'Explore', className = '' }: { href?: string; label?: string; className?: string }) {
-  const ring = `${label} · Diani · Kenya · `
+export function ExploreButton({ href = '/destinations', label = 'Explore', className = '', town = BRAND_DEFAULTS.town }: { href?: string; label?: string; className?: string; town?: string }) {
+  const ring = `${label} · ${town} · `
   return (
     <Link href={href} className={`group relative grid size-[72px] place-items-center rounded-full ${className}`} aria-label={`${label}: destinations map`}>
       <svg viewBox="0 0 100 100" className="spin-slow absolute inset-0 size-full" aria-hidden="true">

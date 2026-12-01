@@ -12,6 +12,7 @@ import { sha256, token } from '@/lib/ids'
 import { upsertContact } from '@/lib/crm/leads'
 import { notifyTeam } from '@/lib/crm/notify'
 import { localReq } from '@/lib/booking/flows'
+import { currentBrand } from '@/lib/brand/server'
 
 export const CHAT_COOKIE = 'ngina_chat'
 /** The team counts as online for this long after the Inbox last checked in. */
@@ -117,6 +118,7 @@ export async function visitorThread(payload: Payload, conv: any) {
     sort: 'createdAt', limit: 200, depth: 1, overrideAccess: true,
   })
   const contact = conv.contact && typeof conv.contact === 'object' ? conv.contact : null
+  const brand = await currentBrand(payload)
   return {
     hasEmail: Boolean(contact?.email),
     status: conv.status,
@@ -124,7 +126,7 @@ export async function visitorThread(payload: Payload, conv: any) {
       id: m.id,
       from: m.direction === 'in' ? 'you' : 'team',
       // first names only: never staff emails or surnames
-      name: m.direction === 'out' ? (m.automated ? 'Ngina Trails' : String(m.author?.name ?? 'Ngina Trails').split(' ')[0]) : undefined,
+      name: m.direction === 'out' ? (m.automated ? brand.short : String(m.author?.name ?? brand.short).split(' ')[0]) : undefined,
       body: m.body,
       at: m.createdAt,
     })),
@@ -144,7 +146,7 @@ export async function emailChatReplyIfAway(req: PayloadRequest, conv: any, body:
   const contact = await req.payload.findByID({ collection: 'contacts', id: contactId, depth: 0, overrideAccess: true })
   if (!contact.email) return 'no-email'
   const res = await sendEmail({
-    to: contact.email, subject: 'Reply to your chat with Ngina Trails and Safaris', tag: 'chat-reply',
+    to: contact.email, subject: `Reply to your chat with ${(await currentBrand(req)).name}`, tag: 'chat-reply',
     replyTo: conv.threadKey ? await threadReplyTo(conv.threadKey) : undefined,
     content: { heading: `Jambo ${contact.firstName ?? ''}`.trim(), paragraphs: [...body.split(/\n{2,}/), 'You can reply to this email, or carry on in the chat on our website.'], signature },
   })

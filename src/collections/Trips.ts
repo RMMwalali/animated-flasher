@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { contentAccess } from '@/access'
 import { bestMonthsField, faqsField, keyFactsField, sampleField, seoFieldWith, slugField } from '@/fields'
 import { revalidateAfterChange } from '@/hooks/revalidate'
+import { BRAND_DEFAULTS } from '@/lib/brand'
 
 export const TRIP_TYPES = [
   { label: 'Safari', value: 'safari' },
@@ -52,7 +53,7 @@ export const Trips: CollectionConfig = {
               fields: [
                 { name: 'days', type: 'number', required: true, min: 1 },
                 { name: 'nights', type: 'number', min: 0 },
-                { name: 'startsFrom', type: 'text', defaultValue: 'Diani Beach', admin: { description: 'Pick-up point.' } },
+                { name: 'startsFrom', type: 'text', defaultValue: BRAND_DEFAULTS.town, admin: { description: 'Pick-up point.' } },
               ],
             },
             {

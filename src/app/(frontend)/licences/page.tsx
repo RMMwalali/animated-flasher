@@ -7,14 +7,18 @@ import { getSettings } from '@/lib/content'
 import { env } from '@/lib/env'
 import { JsonLd } from '@/lib/seo/jsonld'
 import { pageMeta } from '@/lib/seo/meta'
+import { brandFrom } from '@/lib/brand'
 import { KIND_LABEL, visibleTrust } from '@/lib/trust'
 
 export const revalidate = 3600
-export const metadata: Metadata = pageMeta({
-  title: 'Licences & memberships',
-  description: 'Ngina Trails and Safaris is a licensed Kenyan tour operator based in Diani Beach. Our licences, memberships and certifications, with links to verify them.',
-  path: '/licences',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const b = brandFrom(await getSettings())
+  return pageMeta({
+    title: 'Licences & memberships',
+    description: `${b.name} is a licensed tour operator based in ${b.town}, ${b.country}. Our licences, memberships and certifications, with links to verify them.`,
+    path: '/licences',
+  })
+}
 
 export default async function LicencesPage() {
   const s = await getSettings()

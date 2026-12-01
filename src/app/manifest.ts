@@ -1,10 +1,14 @@
 import type { MetadataRoute } from 'next'
+import { getSettings } from '@/lib/content'
+import { brandFrom, brandPlace } from '@/lib/brand'
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const s = await getSettings()
+  const b = brandFrom(s)
   return {
-    name: 'Ngina Trails and Safaris',
-    short_name: 'Ngina',
-    description: 'Safaris and coastal journeys from Diani Beach, Kenya',
+    name: b.name,
+    short_name: b.short,
+    description: s.tagline || `Safaris and coastal journeys from ${brandPlace(b)}`,
     start_url: '/',
     display: 'standalone',
     background_color: '#efece5',

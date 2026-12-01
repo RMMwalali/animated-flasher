@@ -1,7 +1,7 @@
 /** Automatic search titles, descriptions and map pins. Pure: unit-tested. */
 
 /** The business name as it must appear everywhere (listings, Google, AI). */
-export const SITE_NAME = 'Ngina Trails and Safaris'
+export const SITE_NAME = process.env.NEXT_PUBLIC_BRAND_NAME || 'Ngina Trails and Safaris'
 
 /** Google shows roughly this many characters of a title / description. */
 export const TITLE_MAX = 60

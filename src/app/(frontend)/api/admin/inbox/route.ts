@@ -5,6 +5,8 @@ import { json, sameOrigin } from '@/lib/booking/http'
 import { getPayloadSafe } from '@/lib/content'
 import { sendToGuest } from '@/lib/inbox'
 import { emailChatReplyIfAway, markTeamSeen } from '@/lib/chat'
+import { brandLine } from '@/lib/brand'
+import { currentBrand } from '@/lib/brand/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,7 +27,7 @@ export async function POST(req: NextRequest) {
   const r = await localReq(payload)
   r.user = user as never
   const me = user as unknown as { id: number; name?: string; title?: string; signature?: string }
-  const signature = me.signature || [me.name, me.title, 'Ngina Trails and Safaris · Diani Beach, Kenya'].filter(Boolean).join('\n')
+  const signature = me.signature || [me.name, me.title, brandLine(await currentBrand(payload))].filter(Boolean).join('\n')
 
   try {
     switch (b.action) {

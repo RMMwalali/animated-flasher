@@ -71,7 +71,7 @@ export const Integrations: GlobalConfig = {
             admin: { description: 'Postmark → your server → API Tokens. The "from" address must be on a domain you verified in Postmark (a Gmail address cannot be used).' },
             fields: [
               secret('serverToken', 'Server API token'),
-              { type: 'row', fields: [plain('fromEmail', 'Send from', 'e.g. Ngina Trails and Safaris <hello@nginatrails.com>'), plain('messageStream', 'Message stream', 'Usually "outbound".')] },
+              { type: 'row', fields: [plain('fromEmail', 'Send from', 'e.g. Your Business Name <hello@yourdomain.com>'), plain('messageStream', 'Message stream', 'Usually "outbound".')] },
               plain('inboundAddress', 'Inbound address', 'Postmark → Inbound stream → the …@inbound.postmarkapp.com address. Guest replies arrive here.'),
               { type: 'row', fields: [plain('inboundUser', 'Inbound webhook username'), secret('inboundPassword', 'Inbound webhook password')] },
               test('postmark'),

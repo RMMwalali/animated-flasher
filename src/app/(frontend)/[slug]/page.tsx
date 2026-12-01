@@ -2,8 +2,9 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Blocks } from '@/components/page/Blocks'
 import { PageHero } from '@/components/page/PageHero'
-import { getPage, getPages } from '@/lib/content'
+import { getPage, getPages, getSettings } from '@/lib/content'
 import { pageMeta } from '@/lib/seo/meta'
+import { brandFrom, brandLine } from '@/lib/brand'
 
 export const revalidate = 3600
 export const dynamicParams = true
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const p = RESERVED.has(slug) ? null : await getPage(slug)
   if (!p) return {}
-  return pageMeta({ title: p.title, description: p.hero.intro || `${p.title}: Ngina Trails and Safaris, Diani Beach, Kenya.`, path: `/${p.slug}`, seo: p.seo, ogTitle: p.hero.statement || p.title })
+  return pageMeta({ title: p.title, description: p.hero.intro || `${p.title}: ${brandLine(brandFrom(await getSettings()))}.`, path: `/${p.slug}`, seo: p.seo, ogTitle: p.hero.statement || p.title })
 }
 
 export default async function CmsPage({ params }: Props) {

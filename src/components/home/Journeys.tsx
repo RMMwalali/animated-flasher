@@ -6,6 +6,7 @@ import { Emphasis } from '@/components/site/Emphasis'
 import { Media } from '@/components/site/Media'
 import type { TripVM } from '@/lib/content'
 import { tripHref } from '@/lib/routes'
+import { BRAND_DEFAULTS } from '@/lib/brand'
 
 /**
  * Featured journeys: a row of photos where one journey at a time is large,
@@ -19,7 +20,7 @@ type Copy = { eyebrow?: string | null; statement?: string | null; emphasis?: str
 const usd = (v: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(v)
 const kind = (t: TripVM) => (t.type === 'coastal' ? 'Coast' : t.type === 'walking' ? 'On foot' : 'Safari')
 
-export function Journeys({ trips, copy = {} }: { trips: TripVM[]; copy?: Copy }) {
+export function Journeys({ trips, copy = {}, town = BRAND_DEFAULTS.town }: { trips: TripVM[]; copy?: Copy; town?: string }) {
   const [i, setI] = useState(0)
   const total = trips.length
   const swipe = useRef<{ x: number; y: number } | null>(null)
@@ -54,7 +55,7 @@ export function Journeys({ trips, copy = {} }: { trips: TripVM[]; copy?: Copy })
   }
 
   const eyebrow = copy.eyebrow || 'Featured journeys'
-  const statement = copy.statement || 'Our favourite journeys from Diani.'
+  const statement = copy.statement || `Our favourite journeys from ${town}.`
   const emphasis = copy.statement ? copy.emphasis : 'favourite'
 
   return (

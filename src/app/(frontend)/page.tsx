@@ -11,6 +11,7 @@ import { TikTokSection } from '@/components/social/TikTokSection'
 import { LogoIntro } from '@/components/site/WelcomeGate'
 import { getHome, getSettings, getTrips } from '@/lib/content'
 import { pageMeta } from '@/lib/seo/meta'
+import { brandFrom, brandPlace } from '@/lib/brand'
 
 export const revalidate = 3600
 
@@ -19,8 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const [home, settings] = await Promise.all([getHome(), getSettings()])
   const name = settings.search.siteName || settings.businessName
   const meta = pageMeta({
-    title: settings.search.homeTitle || `${name} · Safaris and coastal tours from Diani Beach, Kenya`,
-    description: settings.search.defaultDescription || home.heroIntro || 'Safaris and coastal journeys from Diani Beach, Kenya.',
+    title: settings.search.homeTitle || `${name} · Safaris and coastal tours from ${brandPlace(brandFrom(settings))}`,
+    description: settings.search.defaultDescription || home.heroIntro || `Safaris and coastal journeys from ${brandPlace(brandFrom(settings))}.`,
     path: '/',
     ogTitle: home.heroStatement,
   })
@@ -34,11 +35,11 @@ export default async function HomePage() {
   return (
     <>
       {home.playIntro && <LogoIntro />}
-      <Stage slides={home.stage} seconds={home.slideSeconds} film={home.film} title={`${settings.businessName}: safaris and coastal tours from Diani Beach, Kenya`} />
+      <Stage slides={home.stage} seconds={home.slideSeconds} film={home.film} title={`${settings.businessName}: safaris and coastal tours from ${brandPlace(brandFrom(settings))}`} />
       <Story home={home} />
       <Chapter chapter={home.coast} tone="coast" n={2} />
       <Chapter chapter={home.safari} tone="safari" n={3} flip />
-      {trips.length > 0 && <Journeys trips={trips} copy={{ eyebrow: home.journeysEyebrow, statement: home.journeysStatement, emphasis: home.journeysEmphasis, intro: home.journeysIntro }} />}
+      {trips.length > 0 && <Journeys trips={trips} town={brandFrom(settings).town} copy={{ eyebrow: home.journeysEyebrow, statement: home.journeysStatement, emphasis: home.journeysEmphasis, intro: home.journeysIntro }} />}
       <WhenToGo home={home} />
       <TikTokSection title={home.tiktokTitle} urls={home.tiktokVideos.map((v) => v.url)} profileUrl={settings.social.find((x) => x.platform === 'tiktok')?.url} />
       <Reviews settings={settings} />

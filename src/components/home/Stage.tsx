@@ -67,7 +67,7 @@ export function Stage({ slides, seconds, film, title, children }: Props) {
       data-tone="night"
       className="stage relative isolate h-[100svh] min-h-[560px] overflow-hidden"
       aria-roledescription="carousel"
-      aria-label="Ngina at a glance"
+      aria-label={title}
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(true)}
       onPointerLeave={() => setHover(false)}
       onFocus={() => setHover(true)}

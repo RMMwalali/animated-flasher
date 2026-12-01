@@ -4,18 +4,22 @@ import type { PostCardData } from '@/components/blog/PostCard'
 import { CtaBand } from '@/components/page/CtaBand'
 import { PageHero } from '@/components/page/PageHero'
 import { readingMinutes } from '@/lib/blog'
-import { getPosts } from '@/lib/content'
+import { getPosts, getSettings } from '@/lib/content'
 import { env } from '@/lib/env'
 import { JsonLd } from '@/lib/seo/jsonld'
 import { pageMeta } from '@/lib/seo/meta'
+import { brandFrom } from '@/lib/brand'
 
 export const revalidate = 3600
-export const metadata: Metadata = pageMeta({
-  title: 'Blog: Kenya safari and coast guides from Diani',
-  description: 'Practical guides from our Diani Beach team: Tsavo and Amboseli, the Great Migration, Kisite-Mpunguti, what to pack, the Kenya eTA and when to go.',
-  path: '/blog',
-  ogTitle: 'Safari and coast guides from Diani',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const b = brandFrom(await getSettings())
+  return pageMeta({
+    title: `Blog: safari and coast guides from ${b.town}`,
+    description: `Practical guides from our ${b.town} team: where to go, when to go, what to pack, the Kenya eTA and more.`,
+    path: '/blog',
+    ogTitle: `Safari and coast guides from ${b.town}`,
+  })
+}
 
 export default async function BlogPage() {
   const posts = await getPosts()
@@ -28,7 +32,7 @@ export default async function BlogPage() {
     <>
       <JsonLd
         data={{
-          '@context': 'https://schema.org', '@type': 'Blog', name: 'Ngina Trails and Safaris blog', url: abs('/blog'),
+          '@context': 'https://schema.org', '@type': 'Blog', name: `${brandFrom(await getSettings()).name} blog`, url: abs('/blog'),
           publisher: { '@id': abs('/#organization') },
           blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: abs(`/blog/${p.slug}`), datePublished: p.publishedAt, author: { '@type': 'Person', name: p.author.name } })),
         }}

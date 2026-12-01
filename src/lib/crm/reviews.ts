@@ -4,6 +4,7 @@ import { env } from '@/lib/env'
 import { token } from '@/lib/ids'
 import { advanceLeadStatus, type LeadStatus } from './stages'
 import { getSettings } from './settings'
+import { currentBrand } from '@/lib/brand/server'
 
 const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : (v as number | undefined))
 
@@ -70,12 +71,12 @@ async function sendReviewEmail(req: PayloadRequest, r: any, reminder: boolean): 
   const link = `${env.SITE_URL}/review/${r.token}`
   const res = await sendToGuest(req, {
     contactId: contact.id, leadId: idOf(r.booking?.lead),
-    subject: reminder ? 'A gentle reminder: how was your trip?' : 'How was your trip with Ngina?',
+    subject: reminder ? 'A gentle reminder: how was your trip?' : `How was your trip with ${(await currentBrand(req)).short}?`,
     tag: 'review-request',
     content: {
       heading: reminder ? `Just a reminder, ${contact.firstName}` : `Asante sana, ${contact.firstName}`,
       paragraphs: [
-        'Thank you for travelling with Ngina Trails and Safaris. We would really value an honest review of your trip, good or bad: it helps other travellers and helps us improve.',
+        `Thank you for travelling with ${(await currentBrand(req)).name}. We would really value an honest review of your trip, good or bad: it helps other travellers and helps us improve.`,
         'It takes about two minutes. Choose where you would like to post it:',
       ],
       button: { label: 'Write a review', href: link },
