@@ -13,7 +13,12 @@ const A4 = { w: 595.28, h: 841.89 }
 const M = 48 // margin
 export const CONTENT_W = A4.w - M * 2
 
-export type Business = { name: string; tagline?: string; email?: string; phone?: string; address?: string; site?: string }
+export type Business = {
+  name: string; tagline?: string; email?: string; phone?: string; address?: string; site?: string
+  /** the operator's colours (hex) and logo; `logo` null = no logo image, undefined = the built-in one */
+  accent?: string | null; dark?: string | null
+  logo?: { bytes: Uint8Array; kind: 'png' | 'jpg' } | null
+}
 
 /** Characters the built-in PDF font cannot draw are swapped for plain ones (never crash on a guest's name). */
 function safe(font: PDFFont, s: string): string {
@@ -50,6 +55,7 @@ export class Doc {
     private footerText: string,
   ) {}
   page!: PDFPage
+  c = { ...C }
   y = 0
   private pages: PDFPage[] = []
 
@@ -60,20 +66,29 @@ export class Doc {
     pdf.setCreator(opts.business.name)
     pdf.setProducer(opts.business.name)
     const d = new Doc(pdf, await pdf.embedFont(StandardFonts.Helvetica), await pdf.embedFont(StandardFonts.HelveticaBold), opts.business, opts.footer)
+    if (opts.business.accent) d.c.orange = hex(opts.business.accent)
+    if (opts.business.dark) d.c.deep = hex(opts.business.dark)
     await d.firstPage()
     return d
   }
 
   private async firstPage() {
     this.newPage()
-    const logo = await this.pdf.embedPng(Buffer.from(LOGO_PNG_BASE64, 'base64'))
     const h = 64
-    const w = (LOGO_SIZE.width / LOGO_SIZE.height) * h
-    this.page.drawImage(logo, { x: M, y: A4.h - M - h, width: w, height: h })
+    const own = this.biz.logo
+    if (own === null) {
+      // no usable logo image: the business name, large, in its place
+      this.text(this.biz.name, M, A4.h - M - 30, 18, true, this.c.deep)
+    } else {
+      const logo = own ? (own.kind === 'png' ? await this.pdf.embedPng(own.bytes) : await this.pdf.embedJpg(own.bytes)) : await this.pdf.embedPng(Buffer.from(LOGO_PNG_BASE64, 'base64'))
+      const ratio = own ? logo.width / logo.height : LOGO_SIZE.width / LOGO_SIZE.height
+      const w = Math.min(ratio * h, 220)
+      this.page.drawImage(logo, { x: M, y: A4.h - M - w / ratio, width: w, height: w / ratio })
+    }
     // business details, right aligned
     const lines = [this.biz.address, this.biz.phone, this.biz.email, this.biz.site].filter(Boolean) as string[]
     let y = A4.h - M - 9
-    this.textRight(this.biz.name, A4.w - M, y, 10, true, C.deep)
+    this.textRight(this.biz.name, A4.w - M, y, 10, true, this.c.deep)
     for (const l of lines) {
       y -= 13
       this.textRight(l, A4.w - M, y, 8.5, false, C.muted)
@@ -147,10 +162,10 @@ export class Doc {
   }
 
   title(kicker: string, heading: string) {
-    this.text(kicker.toUpperCase(), M, this.y, 8.5, true, C.orange)
+    this.text(kicker.toUpperCase(), M, this.y, 8.5, true, this.c.orange)
     this.y -= 26
     for (const l of this.wrap(heading, 20, CONTENT_W, true)) {
-      this.text(l, M, this.y, 20, true, C.deep)
+      this.text(l, M, this.y, 20, true, this.c.deep)
       this.y -= 26
     }
     this.y -= 4
@@ -159,7 +174,7 @@ export class Doc {
   heading(s: string) {
     this.need(40)
     this.y -= 16
-    this.text(s.toUpperCase(), M, this.y, 8.5, true, C.orange)
+    this.text(s.toUpperCase(), M, this.y, 8.5, true, this.c.orange)
     this.y -= 8
     this.rule()
   }
@@ -213,8 +228,8 @@ export class Doc {
       const size = r.strong ? 12 : 10
       this.need(size + 10)
       this.y -= size + 8
-      this.textRight(r.label, A4.w - M - 130, this.y, size, Boolean(r.strong), r.strong ? C.deep : C.muted)
-      this.textRight(r.value, A4.w - M, this.y, size, true, r.strong ? C.deep : C.ink)
+      this.textRight(r.label, A4.w - M - 130, this.y, size, Boolean(r.strong), r.strong ? this.c.deep : C.muted)
+      this.textRight(r.value, A4.w - M, this.y, size, true, r.strong ? this.c.deep : C.ink)
     }
     this.y -= 8
   }
@@ -226,7 +241,7 @@ export class Doc {
     this.need(h + 8)
     this.y -= 8
     this.page.drawRectangle({ x: M, y: this.y - h, width: CONTENT_W, height: h, color: C.paper, borderColor: C.line, borderWidth: 0.75 })
-    this.text(heading, M + 14, this.y - 18, 10.5, true, C.deep)
+    this.text(heading, M + 14, this.y - 18, 10.5, true, this.c.deep)
     lines.forEach((l, i) => this.text(l, M + 14, this.y - 34 - i * 13.5, 9.5, false, C.ink))
     this.y -= h + 6
   }

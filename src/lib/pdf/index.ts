@@ -10,6 +10,7 @@ import { otherWaysToPayLines } from '@/components/booking/OtherWaysToPay'
 import type { Currency, QuoteItem } from '@/lib/pricing'
 import { invoicePdf, quotePdf, receiptPdf, type BusinessInfo, type PaymentLine } from './documents'
 import { brandFrom } from '@/lib/brand'
+import { currentBrand } from '@/lib/brand/server'
 
 export type PdfFile = { filename: string; bytes: Uint8Array }
 
@@ -17,11 +18,29 @@ const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number })
 const fullName = (c: any) => [c?.firstName, c?.lastName].filter(Boolean).join(' ') || c?.email || 'Guest'
 const fileSafe = (s: string) => s.replace(/[^\w.-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '')
 
+/** The operator's uploaded logo as PNG or JPEG bytes (PDFs cannot embed WebP or SVG: null = show the name instead). */
+async function logoBytes(url: string): Promise<{ bytes: Uint8Array; kind: 'png' | 'jpg' } | null> {
+  try {
+    const res = await fetch(/^https?:/.test(url) ? url : `${env.SITE_URL}${url}`, { signal: AbortSignal.timeout(8000) })
+    if (!res.ok) return null
+    const bytes = new Uint8Array(await res.arrayBuffer())
+    if (bytes[0] === 0x89 && bytes[1] === 0x50) return { bytes, kind: 'png' }
+    if (bytes[0] === 0xff && bytes[1] === 0xd8) return { bytes, kind: 'jpg' }
+    return null
+  } catch {
+    return null
+  }
+}
+
 async function business(payload: Payload, reference?: string): Promise<BusinessInfo> {
   const s: any = await getSettings({ payload }).catch(() => ({}))
   const a = s.address ?? {}
+  const brand = await currentBrand(payload)
   return {
     name: brandFrom(s).name,
+    accent: brand.accent,
+    dark: brand.dark,
+    logo: brand.logo ? await logoBytes(brand.logo.url) : brand.builtInLogo ? undefined : null,
     address: [a.street, brandFrom(s).town, a.region, brandFrom(s).country].filter(Boolean).join(', '),
     phone: s.phone || undefined,
     email: s.email || undefined,

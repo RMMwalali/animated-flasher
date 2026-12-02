@@ -2622,6 +2622,24 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  brand?: {
+    /**
+     * For light backgrounds. A PNG or SVG with a transparent background works best.
+     */
+    logo?: (number | null) | Media;
+    /**
+     * Optional: a light version for the dark header and footer.
+     */
+    logoOnDark?: (number | null) | Media;
+    /**
+     * Buttons and highlights, as a hex code such as #C2621F.
+     */
+    accentColor?: string | null;
+    /**
+     * Text and dark sections, such as #0E2B27. Keep it dark enough to read.
+     */
+    darkColor?: string | null;
+  };
   search?: {
     /**
      * The name shown above your results on Google. Leave empty to use the business name.
@@ -3063,6 +3081,14 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         platform?: T;
         url?: T;
         id?: T;
+      };
+  brand?:
+    | T
+    | {
+        logo?: T;
+        logoOnDark?: T;
+        accentColor?: T;
+        darkColor?: T;
       };
   search?:
     | T

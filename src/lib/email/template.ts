@@ -1,6 +1,6 @@
-import { colors } from '@/lib/brand/tokens'
+import { colors as baseColors } from '@/lib/brand/tokens'
 import { env } from '@/lib/env'
-import { BRAND_DEFAULTS, brandLine, type Brand } from '@/lib/brand'
+import { BRAND_DEFAULTS, brandLine, shade, type Brand } from '@/lib/brand'
 
 export type EmailContent = {
   preheader?: string
@@ -17,7 +17,13 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 /** One simple, accessible, brand-coloured layout for every email. */
 export function renderEmail(c: EmailContent, brand: Brand = BRAND_DEFAULTS): { html: string; text: string } {
-  const logo = `${env.SITE_URL}/brand/icon-192.png`
+  // the operator's colours and logo when set in Business settings → Brand
+  const colors = { ...baseColors, ...(brand.accent ? { orange600: shade(brand.accent, 0.16) } : {}), ...(brand.dark ? { deep: brand.dark } : {}) }
+  const abs = (u: string) => (/^https?:/.test(u) ? u : `${env.SITE_URL}${u}`)
+  const logo = brand.logo ? abs(brand.logo.url) : `${env.SITE_URL}/brand/icon-192.png`
+  const logoTag = brand.logo
+    ? `<img src="${esc(logo)}" height="56" alt="${esc(brand.name)}" style="display:block;margin-bottom:24px;height:56px;width:auto">`
+    : `<img src="${logo}" width="56" height="56" alt="${esc(brand.name)}" style="display:block;margin-bottom:24px;border-radius:12px">`
   const paras = c.paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${colors.deep}">${esc(p).replace(/\n/g, '<br>')}</p>`).join('')
   const facts = c.facts?.length
     ? `<table role="presentation" width="100%" style="border-collapse:collapse;margin:8px 0 24px">${c.facts
@@ -33,7 +39,7 @@ export function renderEmail(c: EmailContent, brand: Brand = BRAND_DEFAULTS): { h
 ${c.preheader ? `<div style="display:none;max-height:0;overflow:hidden">${esc(c.preheader)}</div>` : ''}
 <table role="presentation" width="100%" style="background:${colors.cream}"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" style="max-width:560px;background:${colors.paper};border-radius:16px;padding:32px">
-<tr><td><img src="${logo}" width="56" height="56" alt="${esc(brand.name)}" style="display:block;margin-bottom:24px;border-radius:12px">
+<tr><td>${logoTag}
 ${c.heading ? `<h1 style="margin:0 0 16px;font-size:26px;line-height:1.2;color:${colors.deep}">${esc(c.heading)}</h1>` : ''}
 ${paras}${facts}${button}${sig}
 </td></tr></table>

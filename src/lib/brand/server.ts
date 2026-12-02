@@ -12,7 +12,7 @@ export async function currentBrand(p?: { payload: Payload } | PayloadRequest | P
     else if (p && 'payload' in p) payload = p.payload
     else payload = await (await import('@/lib/content')).getPayloadSafe()
     if (!payload) return BRAND_DEFAULTS
-    const s = await payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })
+    const s = await payload.findGlobal({ slug: 'site-settings', depth: 1, overrideAccess: true })
     const brand = brandFrom(s as never)
     cached = { at: Date.now(), brand }
     return brand
