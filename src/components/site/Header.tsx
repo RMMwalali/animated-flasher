@@ -7,6 +7,7 @@ import { HeaderLogo } from './Logo'
 import { initialHeaderState, nextHeaderState } from './headerState'
 import { Menu } from './Menu'
 import type { ContactInfo } from './types'
+import { usePublicConfig } from './PublicConfig'
 
 const LEFT = [
   { href: '/safaris', label: 'Safaris' },
@@ -90,7 +91,7 @@ export function Header({ contact, overHero = true, banner }: { contact: ContactI
             </nav>
           </div>
 
-          <Link href="/" className="flex min-h-11 items-center justify-center px-2" aria-label="Ngina Trails and Safaris, home">
+          <Link href="/" className="flex min-h-11 items-center justify-center px-2" aria-label={`${usePublicConfig().businessName}, home`}>
             <HeaderLogo light={light} />
           </Link>
 

@@ -6,7 +6,7 @@ export const MENU = [
   { href: '/wildlife', label: 'Wildlife', note: 'What to see, and where' },
   { href: '/experiences', label: 'Experiences', note: 'Dhows, balloons, forest walks' },
   { href: '/when-to-go', label: 'When to go', note: 'The seasons, month by month' },
-  { href: '/our-story', label: 'Our story', note: 'A Diani Beach team' },
+  { href: '/our-story', label: 'Our story', note: 'Who we are' },
   { href: '/blog', label: 'Blog', note: 'Guides and field notes' },
 ] as const
 

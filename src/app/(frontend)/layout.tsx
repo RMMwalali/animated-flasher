@@ -18,6 +18,7 @@ import { fontVars } from '@/lib/fonts'
 import { clampText } from '@/lib/seo/text'
 import { JsonLd, travelAgency, website } from '@/lib/seo/jsonld'
 import './globals.css'
+import { brandFrom, brandPlace } from '@/lib/brand'
 
 /** Site-wide search settings, all editable in Business settings → Search & Google. */
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const icon = s.search.siteIcon?.url
   return {
     metadataBase: new URL(env.SITE_URL),
-    title: { default: `${name} · Safaris and coastal tours from Diani Beach, Kenya`, template: `%s · ${name}` },
+    title: { default: `${name} · Safaris and coastal tours from ${brandPlace(brandFrom(s))}`, template: `%s · ${name}` },
     description: clampText(s.search.defaultDescription || s.tagline),
     applicationName: name,
     manifest: '/manifest.webmanifest',
@@ -64,14 +65,14 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         <a href="#main" className="sr-only z-[100] rounded-full bg-deep px-4 py-2 text-cream focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
           Skip to content
         </a>
-        <PublicConfigProvider value={{ turnstileSiteKey: config.turnstile.siteKey, whatsapp: settings.whatsapp || undefined, businessName: settings.businessName }}>
+        <PublicConfigProvider value={{ turnstileSiteKey: config.turnstile.siteKey, whatsapp: settings.whatsapp || undefined, businessName: settings.businessName, town: brandFrom(settings).town }}>
           <Header contact={contact} />
           <main id="main">{children}</main>
           <Footer settings={settings} />
         </PublicConfigProvider>
         <LionWalker />
         <div className="pointer-events-none fixed bottom-5 right-5 z-[55] flex flex-col items-end gap-3 [&>*]:pointer-events-auto" data-floating-actions>
-          {settings.liveChat !== false && !settings.fromSample && <ChatWidget greeting={settings.chatGreeting || 'Jambo! How can we help?'} />}
+          {settings.liveChat !== false && !settings.fromSample && <ChatWidget greeting={settings.chatGreeting || 'Jambo! How can we help?'} businessName={settings.businessName} town={brandFrom(settings).town} />}
         </div>
         <ConsentBanner />
         <Motion />

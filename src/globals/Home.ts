@@ -2,6 +2,7 @@ import type { Field, GlobalConfig } from 'payload'
 import { anyone, editors } from '@/access'
 import { bestMonthsField } from '@/fields'
 import { revalidateGlobal } from '@/hooks/revalidateGlobal'
+import { BRAND_DEFAULTS } from '@/lib/brand'
 
 const chapter = (name: string, label: string) => ({
   name, type: 'group' as const, label,
@@ -31,7 +32,7 @@ export const Home: GlobalConfig = {
         {
           label: 'Opening',
           fields: [
-            { name: 'heroEyebrow', type: 'text', defaultValue: 'Diani Beach, Kenya' },
+            { name: 'heroEyebrow', type: 'text', defaultValue: `${BRAND_DEFAULTS.town}, ${BRAND_DEFAULTS.country}` },
             { name: 'heroStatement', type: 'text', required: true },
             { name: 'heroEmphasis', type: 'text' },
             { name: 'heroIntro', type: 'textarea' },

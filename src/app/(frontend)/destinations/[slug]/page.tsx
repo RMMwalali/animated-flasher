@@ -8,7 +8,8 @@ import { Faq } from '@/components/page/Faq'
 import { KeyFacts } from '@/components/page/KeyFacts'
 import { PageHero } from '@/components/page/PageHero'
 import { Prose } from '@/components/page/Prose'
-import { getDestination, getDestinations, getTripsForDestination, getWildlife, type DestinationVM, type Fact } from '@/lib/content'
+import { getDestination, getDestinations, getSettings, getTripsForDestination, getWildlife, type DestinationVM, type Fact } from '@/lib/content'
+import { brandFrom } from '@/lib/brand'
 import { JsonLd, faqPage, touristDestination } from '@/lib/seo/jsonld'
 import { pageMeta } from '@/lib/seo/meta'
 
@@ -17,9 +18,9 @@ type Props = { params: Promise<{ slug: string }> }
 
 const M: Record<string, string> = { jan: 'Jan', feb: 'Feb', mar: 'Mar', apr: 'Apr', may: 'May', jun: 'Jun', jul: 'Jul', aug: 'Aug', sep: 'Sep', oct: 'Oct', nov: 'Nov', dec: 'Dec' }
 
-function facts(d: DestinationVM): Fact[] {
+function facts(d: DestinationVM, town: string): Fact[] {
   const rows: Fact[] = []
-  if (d.distanceFromDiani) rows.push({ label: 'From Diani', value: d.distanceFromDiani })
+  if (d.distanceFromDiani) rows.push({ label: `From ${town}`, value: d.distanceFromDiani })
   if (d.county) rows.push({ label: 'County', value: d.county })
   if (d.area) rows.push({ label: 'Area', value: d.area })
   if (d.altitude) rows.push({ label: 'Altitude', value: d.altitude })
@@ -34,7 +35,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await getDestination((await params).slug)
   if (!d) return {}
-  return pageMeta({ title: `${d.name}, Kenya: guide, best time to visit and trips from Diani`, description: d.summary, path: `/destinations/${d.slug}`, seo: d.seo, ogTitle: d.name })
+  return pageMeta({ title: `${d.name}, Kenya: guide, best time to visit and trips from ${brandFrom(await getSettings()).town}`, description: d.summary, path: `/destinations/${d.slug}`, seo: d.seo, ogTitle: d.name })
 }
 
 export default async function DestinationPage({ params }: Props) {
@@ -70,7 +71,7 @@ export default async function DestinationPage({ params }: Props) {
             <Faq items={d.faqs} heading={`${d.name}: questions`} />
           </div>
           <div className="grid content-start gap-12">
-            <KeyFacts facts={facts(d)} />
+            <KeyFacts facts={facts(d, brandFrom(await getSettings()).town)} />
             {animals.length > 0 && (
               <section aria-labelledby="wl">
                 <h2 id="wl" className="eyebrow text-teal-ink">Wildlife here</h2>

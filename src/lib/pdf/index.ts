@@ -9,6 +9,7 @@ import { getSettings } from '@/lib/crm/settings'
 import { otherWaysToPayLines } from '@/components/booking/OtherWaysToPay'
 import type { Currency, QuoteItem } from '@/lib/pricing'
 import { invoicePdf, quotePdf, receiptPdf, type BusinessInfo, type PaymentLine } from './documents'
+import { brandFrom } from '@/lib/brand'
 
 export type PdfFile = { filename: string; bytes: Uint8Array }
 
@@ -20,8 +21,8 @@ async function business(payload: Payload, reference?: string): Promise<BusinessI
   const s: any = await getSettings({ payload }).catch(() => ({}))
   const a = s.address ?? {}
   return {
-    name: s.businessName || 'Ngina Trails and Safaris',
-    address: [a.street, a.locality || 'Diani Beach', a.region, 'Kenya'].filter(Boolean).join(', '),
+    name: brandFrom(s).name,
+    address: [a.street, brandFrom(s).town, a.region, brandFrom(s).country].filter(Boolean).join(', '),
     phone: s.phone || undefined,
     email: s.email || undefined,
     site: env.SITE_URL.replace(/^https?:\/\//, ''),

@@ -8,6 +8,8 @@ import { PageHero } from '@/components/page/PageHero'
 import { getTrips, type Fact, type TripVM } from '@/lib/content'
 import { JsonLd, faqPage, touristTrip } from '@/lib/seo/jsonld'
 import { TYPE_META } from './TripIndexPage'
+import { BRAND_DEFAULTS, brandFrom } from '@/lib/brand'
+import { getSettings } from '@/lib/content'
 
 const MONTH_NAMES: Record<string, string> = { jan: 'Jan', feb: 'Feb', mar: 'Mar', apr: 'Apr', may: 'May', jun: 'Jun', jul: 'Jul', aug: 'Aug', sep: 'Sep', oct: 'Oct', nov: 'Nov', dec: 'Dec' }
 const MEALS: Record<string, string> = { B: 'Breakfast', L: 'Lunch', D: 'Dinner' }
@@ -17,7 +19,7 @@ const usd = (v: number) => new Intl.NumberFormat('en-US', { style: 'currency', c
 export function tripFacts(t: TripVM): Fact[] {
   const rows: Fact[] = [
     { label: 'Duration', value: `${t.days} ${t.days === 1 ? 'day' : 'days'}${t.nights ? `, ${t.nights} ${t.nights === 1 ? 'night' : 'nights'}` : ''}` },
-    { label: 'Starts from', value: t.startsFrom || 'Diani Beach' },
+    { label: 'Starts from', value: t.startsFrom || BRAND_DEFAULTS.town },
   ]
   if (t.priceFrom) rows.push({ label: 'Price from', value: `${usd(t.priceFrom)} ${t.priceBasis ?? 'per person'}` })
   if (t.bestMonths.length) rows.push({ label: 'Best months', value: t.bestMonths.map((m) => MONTH_NAMES[m]).join(', ') })
@@ -29,6 +31,7 @@ export function tripFacts(t: TripVM): Fact[] {
 }
 
 export async function TripDetail({ trip }: { trip: TripVM }) {
+  const town = brandFrom(await getSettings()).town
   const meta = TYPE_META[trip.type]
   const related = (await getTrips({ type: trip.type })).filter((t) => t.slug !== trip.slug).slice(0, 3)
   const tone = trip.type === 'coastal' ? 'coast' : trip.type === 'walking' ? 'night' : 'safari'
@@ -123,7 +126,7 @@ export async function TripDetail({ trip }: { trip: TripVM }) {
 
             <section id="ask" aria-labelledby="ask-title" className="rounded-3xl bg-paper p-6 sm:p-10">
               <h2 id="ask-title" className="font-display text-3xl font-medium">Ask about this journey</h2>
-              <p className="mt-2 text-deep/85">Questions about dates, rooms or children? We reply personally from Diani.</p>
+              <p className="mt-2 text-deep/85">Questions about dates, rooms or children? We reply personally from {town}.</p>
               <div className="mt-8">
                 <EnquiryForm ctaId={`trip-${trip.slug}-form`} tripSlug={trip.slug} />
               </div>
@@ -138,7 +141,7 @@ export async function TripDetail({ trip }: { trip: TripVM }) {
               {trip.priceBasis && <p className="mt-1 text-sm text-cream/80">{trip.priceBasis}</p>}
               <dl className="mt-6 grid gap-4 border-t border-cream/20 pt-5 text-sm">
                 <div className="flex justify-between gap-4"><dt className="eyebrow text-cream/80">Length</dt><dd>{trip.days} {trip.days === 1 ? 'day' : 'days'}</dd></div>
-                <div className="flex justify-between gap-4"><dt className="eyebrow text-cream/80">From</dt><dd>{trip.startsFrom || 'Diani Beach'}</dd></div>
+                <div className="flex justify-between gap-4"><dt className="eyebrow text-cream/80">From</dt><dd>{trip.startsFrom || town}</dd></div>
                 {trip.bestMonths.length > 0 && <div><dt className="eyebrow text-cream/80">Best months</dt><dd className="mt-3 text-ochre"><MonthBar months={trip.bestMonths} /></dd></div>}
               </dl>
               <Link href={`/plan-your-trip?trip=${trip.slug}`} className="btn btn-primary mt-7 w-full justify-center" data-cta={`trip-${trip.slug}-request`}>

@@ -31,7 +31,7 @@ const time = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: 
  * team's Inbox. Shows whether someone is online; when nobody is, it asks
  * for an email so the reply can go there too. The × hides it for the visit.
  */
-export function ChatWidget({ greeting }: { greeting: string }) {
+export function ChatWidget({ greeting, businessName, town }: { greeting: string; businessName: string; town: string }) {
   const path = usePathname()
   const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
@@ -165,7 +165,7 @@ export function ChatWidget({ greeting }: { greeting: string }) {
       {open && (
         <div
           role="dialog"
-          aria-label="Live chat with Ngina Trails and Safaris"
+          aria-label={`Live chat with ${businessName}`}
           data-chat-panel
           data-no-print
           className="fixed inset-x-3 bottom-3 z-50 flex max-h-[calc(100svh-1.5rem)] flex-col overflow-hidden rounded-3xl bg-cream text-deep shadow-[0_24px_60px_rgb(14_43_39/0.35)] sm:inset-x-auto sm:bottom-24 sm:right-5 sm:h-[min(34rem,calc(100svh-8rem))] sm:w-[23rem]"
@@ -229,7 +229,7 @@ export function ChatWidget({ greeting }: { greeting: string }) {
               </button>
             </div>
             {error && <p role="alert" className="text-sm font-semibold text-[#9e2a1a]">{error}</p>}
-            <p className="text-[0.7rem] text-deep/65">Messages go to our team in Diani Beach and are kept with your enquiry.</p>
+            <p className="text-[0.7rem] text-deep/65">Messages go to our team in {town} and are kept with your enquiry.</p>
           </form>
         </div>
       )}

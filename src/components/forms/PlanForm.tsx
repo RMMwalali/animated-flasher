@@ -6,6 +6,7 @@ import { Icon } from '@/components/icons/Icon'
 import { sourceFor } from '@/lib/attribution'
 import { Honeypot, TextAreaField, TextField } from './fields'
 import { Turnstile } from './Turnstile'
+import { usePublicConfig } from '@/components/site/PublicConfig'
 
 type Trip = { slug: string; title: string; days: number }
 type Errors = Partial<Record<string, string>>
@@ -27,6 +28,7 @@ const STEPS = ['What', 'When', 'Who', 'Style', 'You'] as const
  * (request-to-book: nothing is charged until we confirm).
  */
 export function PlanForm({ trips, initialTrip }: { trips: Trip[]; initialTrip?: Trip | null }) {
+  const { town } = usePublicConfig()
   const [step, setStep] = useState(0)
   const [startedAt] = useState(() => Date.now())
   const [tripSlug, setTripSlug] = useState(initialTrip?.slug ?? '')
@@ -115,7 +117,7 @@ export function PlanForm({ trips, initialTrip }: { trips: Trip[]; initialTrip?: 
         <p className="max-w-xl text-lg">
           {booking
             ? `We have your booking request for ${trip!.title}. We will check availability and send your confirmed price, usually within 24 hours. Nothing is charged until you accept.`
-            : 'We have your trip plan. A member of our Diani team will reply personally with ideas and a clear price.'}
+            : `We have your trip plan. A member of our ${town} team will reply personally with ideas and a clear price.`}
         </p>
         <p className="max-w-xl text-deep/85">A confirmation is on its way to {email}. Travelling from abroad? Read our <Link href="/kenya-eta" className="underline underline-offset-4">Kenya eTA guide</Link>.</p>
       </div>

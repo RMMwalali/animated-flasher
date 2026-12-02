@@ -7,6 +7,7 @@ import { token } from '@/lib/ids'
 import { normalizeSource, pickAgent, splitName } from './source'
 import { notifyTeam } from './notify'
 import { getSettings } from './settings'
+import { currentBrand } from '@/lib/brand/server'
 
 const CLOSED = ['travelled', 'review_requested', 'lost']
 
@@ -124,13 +125,13 @@ export async function captureEnquiry(payload: Payload, input: EnquiryInput) {
   const settings = await getSettings({ payload })
   const ack = await sendToGuest({ payload }, {
     contactId: contact.id, conversationId: conversation.id, leadId: lead.id,
-    subject: 'We have your enquiry · Ngina Trails and Safaris',
+    subject: `We have your enquiry · ${(await currentBrand(payload)).name}`,
     tag: 'enquiry-ack',
     content: {
-      preheader: 'Thank you. A member of our Diani team will reply personally.',
+      preheader: `Thank you. A member of our ${(await currentBrand(payload)).town} team will reply personally.`,
       heading: `Thank you, ${contact.firstName}`,
       paragraphs: [
-        `We have received your enquiry${tripTitle ? ` about ${tripTitle}` : ''}. A member of our team in Diani Beach will reply personally, usually within ${settings.responseTime || '24 hours'}.`,
+        `We have received your enquiry${tripTitle ? ` about ${tripTitle}` : ''}. A member of our team in ${(await currentBrand(payload)).town} will reply personally, usually within ${settings.responseTime || '24 hours'}.`,
         'You can reply to this email to add anything else: dates, who is travelling, or questions.',
       ],
       facts: [

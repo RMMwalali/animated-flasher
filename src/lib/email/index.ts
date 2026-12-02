@@ -1,5 +1,6 @@
 import { getConfig, type RuntimeConfig } from '@/lib/config'
 import { renderEmail, type EmailContent } from './template'
+import { currentBrand } from '@/lib/brand/server'
 
 export type OutgoingEmail = {
   to: string
@@ -54,7 +55,7 @@ const logProvider: EmailProvider = {
 }
 
 export async function sendEmail(e: OutgoingEmail): Promise<SendResult> {
-  const { html, text } = renderEmail(e.content)
+  const { html, text } = renderEmail(e.content, await currentBrand())
   const c = (await getConfig()).postmark
   const provider = c.serverToken && c.fromEmail ? postmarkProvider : logProvider
   return provider.send({ ...e, html, text }, c)

@@ -7,6 +7,7 @@ import type { Payload, PayloadRequest } from 'payload'
 import { sendEmail, threadReplyTo, type SendResult } from '@/lib/email'
 import { renderEmail, type EmailContent } from '@/lib/email/template'
 import { token } from '@/lib/ids'
+import { currentBrand } from '@/lib/brand/server'
 
 type P = { payload: Payload } | PayloadRequest
 const payloadOf = (p: P) => p.payload
@@ -62,7 +63,7 @@ export async function sendToGuest(p: P, e: GuestEmail): Promise<SendResult & { c
     collection: 'messages', overrideAccess: true, req,
     data: {
       conversation: conv.id, direction: 'out', channel: 'email', automated: !e.authorId, author: e.authorId ?? undefined,
-      body: `${e.subject}\n\n${renderEmail(e.content).text}${e.attachments?.length ? `\n\n[Attached: ${e.attachments.map((a) => a.name).join(', ')}]` : ''}`.slice(0, 20000),
+      body: `${e.subject}\n\n${renderEmail(e.content, await currentBrand(p)).text}${e.attachments?.length ? `\n\n[Attached: ${e.attachments.map((a) => a.name).join(', ')}]` : ''}`.slice(0, 20000),
       deliveryStatus: res.status, emailMessageId: res.messageId,
     },
   })

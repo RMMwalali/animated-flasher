@@ -9,6 +9,7 @@ import { MENU } from './nav'
 import type { ContactInfo } from './types'
 import { formatHours } from './hours'
 import { socialOf } from './social'
+import { usePublicConfig } from './PublicConfig'
 
 /** Full-screen overlay menu: numbered large links + contact panel. */
 export function Menu({ open, onClose, contact }: { open: boolean; onClose: () => void; contact: ContactInfo }) {
@@ -95,7 +96,7 @@ export function Menu({ open, onClose, contact }: { open: boolean; onClose: () =>
               <p className="text-cream/85">Enquire any time: we reply within 24 hours.</p>
             )}
             <div className="flex items-center gap-6">
-              <ExploreButton />
+              <ExploreButton town={usePublicConfig().town} />
               <Link href="/plan-your-trip" onClick={onClose} className="btn btn-primary" data-cta="menu-plan">
                 Plan your trip <Icon name="arrow-right" size={18} />
               </Link>

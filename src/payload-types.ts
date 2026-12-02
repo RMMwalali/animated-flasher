@@ -610,7 +610,7 @@ export interface Destination {
     | null;
   county?: string | null;
   /**
-   * e.g. "approx. 160 km / 3 h by road"
+   * From your home town, e.g. "approx. 160 km / 3 h by road"
    */
   distanceFromDiani?: string | null;
   altitude?: string | null;
@@ -2628,11 +2628,11 @@ export interface SiteSetting {
      */
     siteName?: string | null;
     /**
-     * Optional short name, e.g. "Ngina Safaris".
+     * The short name guests use for you (used in emails and the browser tab), e.g. "Ngina".
      */
     alternateName?: string | null;
     /**
-     * The blue headline Google shows for your home page (about 60 characters). Leave empty for "Site name · Safaris and coastal tours from Diani Beach, Kenya".
+     * The blue headline Google shows for your home page (about 60 characters). Leave empty for "Site name · Safaris and coastal tours from <your town>".
      */
     homeTitle?: string | null;
     /**
@@ -2922,7 +2922,7 @@ export interface Integration {
      */
     serverToken?: string | null;
     /**
-     * e.g. Ngina Trails and Safaris <hello@nginatrails.com>
+     * e.g. Your Business Name <hello@yourdomain.com>
      */
     fromEmail?: string | null;
     /**

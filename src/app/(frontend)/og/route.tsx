@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og'
 import { brandPaths } from '@/components/brand/paths'
+import { BRAND_DEFAULTS } from '@/lib/brand'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,7 +20,7 @@ async function headlineFont(): Promise<ArrayBuffer | null> {
 /** Generated share image: cream card, traced acacia + horizon, title in the headline serif. */
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
-  const title = (searchParams.get('title') ?? 'Ngina Trails and Safaris').slice(0, 110)
+  const title = (searchParams.get('title') ?? BRAND_DEFAULTS.name).slice(0, 110)
   const font = await headlineFont()
   const [ax, ay, aw, ah] = brandPaths.acacia.box
   const [hx, hy, hw, hh] = brandPaths.horizon.box

@@ -4,17 +4,21 @@ import { DestinationCard } from '@/components/page/Cards'
 import { CtaBand } from '@/components/page/CtaBand'
 import { PageHero } from '@/components/page/PageHero'
 import { SectionHead } from '@/components/page/SectionHead'
-import { getDestinations } from '@/lib/content'
+import { getDestinations, getSettings } from '@/lib/content'
 import { pageMeta } from '@/lib/seo/meta'
+import { brandFrom } from '@/lib/brand'
 
 export const revalidate = 3600
 
-export const metadata: Metadata = pageMeta({
-  title: 'Destinations: Kenya coast and safari parks from Diani Beach',
-  description: 'Diani, Wasini and Kisite, Shimba Hills, Tsavo East and West, Amboseli, the Maasai Mara, Samburu, Lake Nakuru, Mount Kenya, Watamu, Lamu and Mombasa: distances from Diani, best months and key facts.',
-  path: '/destinations',
-  ogTitle: 'Thirteen places we know well',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const [b, list] = [brandFrom(await getSettings()), await getDestinations()]
+  return pageMeta({
+    title: `Destinations: Kenya coast and safari parks from ${b.town}`,
+    description: `${list.map((d) => d.name).join(', ')}: distances from ${b.town}, best months and key facts.`,
+    path: '/destinations',
+    ogTitle: 'Places we know well',
+  })
+}
 
 const GROUPS = [
   { region: 'coast', eyebrow: 'The coast', title: 'Reefs, dhows and Swahili towns', tone: 'coast' },
@@ -27,7 +31,7 @@ export default async function DestinationsPage() {
   const hero = destinations.find((d) => d.slug === 'amboseli')?.heroImage ?? destinations.find((d) => d.heroImage)?.heroImage
   return (
     <>
-      <PageHero eyebrow="Destinations" title="Thirteen places we know well." emphasis="know" intro="Every journey starts from Diani Beach. Here is where we go, how far it is, and when it is at its best." image={hero} tone="safari" crumbs={[{ name: 'Destinations', path: '/destinations' }]} />
+      <PageHero eyebrow="Destinations" title={`${destinations.length} places we know well.`} emphasis="know" intro={`Every journey starts from ${brandFrom(await getSettings()).town}. Here is where we go, how far it is, and when it is at its best.`} image={hero} tone="safari" crumbs={[{ name: 'Destinations', path: '/destinations' }]} />
       <section data-tone="cream" className="py-16 sm:py-24">
         <div className="gutter mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
           <KenyaMap destinations={destinations} />

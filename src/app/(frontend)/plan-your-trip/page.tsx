@@ -1,14 +1,18 @@
 import type { Metadata } from 'next'
 import { PlanForm } from '@/components/forms/PlanForm'
 import { PageHero } from '@/components/page/PageHero'
-import { getTrips } from '@/lib/content'
+import { getSettings, getTrips } from '@/lib/content'
 import { pageMeta } from '@/lib/seo/meta'
+import { brandFrom } from '@/lib/brand'
 
-export const metadata: Metadata = pageMeta({
-  title: 'Plan your trip or request to book',
-  description: 'Tell us your dates, who is travelling and what you would love to see. We reply personally from Diani Beach with a plan and a clear price. Nothing is charged until you accept.',
-  path: '/plan-your-trip',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  const b = brandFrom(await getSettings())
+  return pageMeta({
+    title: 'Plan your trip or request to book',
+    description: `Tell us your dates, who is travelling and what you would love to see. We reply personally from ${b.town} with a plan and a clear price. Nothing is charged until you accept.`,
+    path: '/plan-your-trip',
+  })
+}
 
 type Props = { searchParams: Promise<{ trip?: string }> }
 
