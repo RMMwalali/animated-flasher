@@ -3,6 +3,8 @@ import { admins, anyone } from '@/access'
 import { revalidateGlobal } from '@/hooks/revalidateGlobal'
 import { BRAND_DEFAULTS } from '@/lib/brand'
 import { resetBrandCache } from '@/lib/brand/server'
+
+const hexColour = (v: unknown) => (v == null || v === '' || /^#[0-9a-f]{6}$/i.test(String(v).trim()) ? true : 'Use a 6-digit hex code, such as #C2621F.')
 import { coordsFromMapsUrl } from '@/lib/seo/text'
 
 /** Pin from a Google Maps link; short maps.app.goo.gl links are expanded first. */
@@ -73,6 +75,25 @@ export const SiteSettings: GlobalConfig = {
               { name: 'platform', type: 'select', required: true, options: ['google', 'tripadvisor', 'safaribookings', 'instagram', 'facebook', 'tiktok', 'youtube', 'linkedin', 'x', 'other'] },
               { name: 'url', type: 'text', required: true },
             ] }] },
+          ],
+        },
+        {
+          label: 'Brand',
+          description: 'Your logo and colours, used on the website, the admin, emails and PDFs. Leave a field empty to keep the current look.',
+          fields: [
+            {
+              name: 'brand', type: 'group', label: false,
+              fields: [
+                { type: 'row', fields: [
+                  { name: 'logo', type: 'upload', relationTo: 'media', label: 'Logo', admin: { description: 'For light backgrounds. A PNG or SVG with a transparent background works best.' } },
+                  { name: 'logoOnDark', type: 'upload', relationTo: 'media', label: 'Logo on dark backgrounds', admin: { description: 'A light version for the dark header and footer. Without one, your logo sits on a small cream panel there.' } },
+                ] },
+                { type: 'row', fields: [
+                  { name: 'accentColor', type: 'text', label: 'Main colour', validate: hexColour, admin: { description: 'Buttons and highlights, as a hex code such as #C2621F.' } },
+                  { name: 'darkColor', type: 'text', label: 'Dark colour', validate: hexColour, admin: { description: 'Text and dark sections, such as #0E2B27. Keep it dark enough to read.' } },
+                ] },
+              ],
+            },
           ],
         },
         {

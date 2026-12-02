@@ -18,7 +18,7 @@ import { fontVars } from '@/lib/fonts'
 import { clampText } from '@/lib/seo/text'
 import { JsonLd, travelAgency, website } from '@/lib/seo/jsonld'
 import './globals.css'
-import { brandFrom, brandPlace } from '@/lib/brand'
+import { brandCss, brandFrom, brandPlace } from '@/lib/brand'
 
 /** Site-wide search settings, all editable in Business settings → Search & Google. */
 export async function generateMetadata(): Promise<Metadata> {
@@ -60,12 +60,13 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <style>{'.intro-gate{display:none!important}'}</style>
         </noscript>
         <JsonLd data={[travelAgency(settings), website(settings)]} />
+        {brandCss(brandFrom(settings)) && <style dangerouslySetInnerHTML={{ __html: brandCss(brandFrom(settings)) }} />}
       </head>
       <body className="min-h-screen">
         <a href="#main" className="sr-only z-[100] rounded-full bg-deep px-4 py-2 text-cream focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
           Skip to content
         </a>
-        <PublicConfigProvider value={{ turnstileSiteKey: config.turnstile.siteKey, whatsapp: settings.whatsapp || undefined, businessName: settings.businessName, town: brandFrom(settings).town }}>
+        <PublicConfigProvider value={{ turnstileSiteKey: config.turnstile.siteKey, whatsapp: settings.whatsapp || undefined, businessName: settings.businessName, town: brandFrom(settings).town, brand: brandFrom(settings) }}>
           <Header contact={contact} />
           <main id="main">{children}</main>
           <Footer settings={settings} />

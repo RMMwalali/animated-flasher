@@ -12,6 +12,7 @@ import * as migration_20261116_061208_home_title from './20261116_061208_home_ti
 import * as migration_20261116_082858_traveller_details from './20261116_082858_traveller_details';
 import * as migration_20261116_084744_live_chat from './20261116_084744_live_chat';
 import * as migration_20261116_132510_remove_whatsapp_and_sample_banner from './20261116_132510_remove_whatsapp_and_sample_banner';
+import * as migration_20261202_054210_brand_logo_colours from './20261202_054210_brand_logo_colours';
 
 export const migrations = [
   {
@@ -82,6 +83,11 @@ export const migrations = [
   {
     up: migration_20261116_132510_remove_whatsapp_and_sample_banner.up,
     down: migration_20261116_132510_remove_whatsapp_and_sample_banner.down,
-    name: '20261116_132510_remove_whatsapp_and_sample_banner'
+    name: '20261116_132510_remove_whatsapp_and_sample_banner',
+  },
+  {
+    up: migration_20261202_054210_brand_logo_colours.up,
+    down: migration_20261202_054210_brand_logo_colours.down,
+    name: '20261202_054210_brand_logo_colours'
   },
 ];
