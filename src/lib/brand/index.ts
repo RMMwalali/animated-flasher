@@ -32,6 +32,12 @@ export type Brand = {
 
 export type BrandImage = { url: string; width?: number | null; height?: number | null }
 
+/**
+ * A demonstration installation (Traildesk's showcase operator): never indexed by
+ * search engines, says so in the footer, and never claims licences it does not hold.
+ */
+export const SHOWCASE = process.env.NEXT_PUBLIC_SHOWCASE === 'true'
+
 /** The built-in logo files in public/brand belong to the original installation only. */
 export const BUILT_IN_LOGO = !process.env.NEXT_PUBLIC_BRAND_NAME
 

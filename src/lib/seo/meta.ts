@@ -23,7 +23,8 @@ export function pageMeta(opts: { title: string; description: string; path: strin
     title: st.withSiteName ? title : { absolute: st.text },
     description,
     alternates: { canonical: url },
-    robots: opts.seo?.noIndex ? { index: false, follow: true } : undefined,
+    // only when this page opts out: an empty key would cancel the site-wide "hide from search" in the layout
+    ...(opts.seo?.noIndex ? { robots: { index: false, follow: true } } : {}),
     openGraph: { title, description, url, siteName: SITE_NAME, type: opts.type ?? 'website', images: og, locale: 'en_KE' },
     twitter: { card: 'summary_large_image', title, description, images: og.map((o) => o.url) },
   }

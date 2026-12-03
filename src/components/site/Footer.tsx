@@ -5,6 +5,7 @@ import { socialOf } from './social'
 import type { SettingsVM } from '@/lib/content'
 import { formatHours } from './hours'
 import { BrandLogo, LocationLine } from './Logo'
+import { SHOWCASE } from '@/lib/brand'
 import { LEGAL, MENU } from './nav'
 import { CookieSettingsLink } from './Consent'
 import { brandFrom } from '@/lib/brand'
@@ -60,11 +61,16 @@ export function Footer({ settings }: { settings: SettingsVM }) {
       <div className="gutter flex flex-col gap-4 border-t border-cream/15 py-6 text-sm text-cream/75 md:flex-row md:items-center md:justify-between">
         <LocationLine className="h-3 w-56 text-ochre" />
         <ul className="flex flex-wrap gap-x-6 gap-y-2">
-          {LEGAL.map((l) => <li key={l.href}><Link className="link-u" href={l.href}>{l.label}</Link></li>)}
+          {LEGAL.filter((l) => !(SHOWCASE && l.href === '/licences')).map((l) => <li key={l.href}><Link className="link-u" href={l.href}>{l.label}</Link></li>)}
           <li><CookieSettingsLink /></li>
         </ul>
         <p>© {year} {settings.businessName}</p>
       </div>
+      {SHOWCASE && (
+        <p className="gutter border-t border-cream/15 py-4 text-xs text-cream/60">
+          A demonstration website made with Traildesk. {settings.businessName} is not a real tour operator: enquiries and bookings made here are tests and no trip will take place.
+        </p>
+      )}
     </footer>
   )
 }

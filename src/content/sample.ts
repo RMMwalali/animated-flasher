@@ -1,23 +1,32 @@
 /**
- * SAMPLE CONTENT: realistic starter content for Ngina Trails and Safaris.
+ * SAMPLE CONTENT: realistic starter content. The business name and town come
+ * from the installation (BRAND_DEFAULTS), so a new operator never loads
+ * Ngina Trails and Safaris' name or contact details.
  * Everything is flagged `sample: true` in the CMS. Facts about places are
  * real (park areas, altitudes, UNESCO listings); prices, itineraries and
  * contact details are placeholders for the owner to replace.
  * No reviews, ratings, awards or memberships are invented.
  */
+import { BRAND_DEFAULTS, SHOWCASE } from '@/lib/brand'
 import { lexical } from './lexical'
 import type { PhotoKey } from './photos'
 
 type M = 'jan' | 'feb' | 'mar' | 'apr' | 'may' | 'jun' | 'jul' | 'aug' | 'sep' | 'oct' | 'nov' | 'dec'
 const DRY: M[] = ['jan', 'feb', 'mar', 'jun', 'jul', 'aug', 'sep', 'oct']
+/** The original installation (Ngina Trails and Safaris) keeps its own contacts. */
+const OWN = BRAND_DEFAULTS.builtInLogo
+const NAME = BRAND_DEFAULTS.name
+const SHORT = BRAND_DEFAULTS.short
+const NGINA_CONTACT = '+254 720 972 512'
+
 const COAST_BEST: M[] = ['jan', 'feb', 'mar', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 
 export const sampleSettings = {
-  businessName: 'Ngina Trails and Safaris',
-  tagline: 'Safaris and coastal journeys from Diani Beach, Kenya',
-  email: 'cngina35@gmail.com',
-  phone: '+254 720 972 512',
-  whatsapp: '+254 720 972 512',
+  businessName: NAME,
+  tagline: `Safaris and coastal journeys from ${BRAND_DEFAULTS.town}, Kenya`,
+  email: OWN ? 'cngina35@gmail.com' : '',
+  phone: OWN ? NGINA_CONTACT : '',
+  whatsapp: OWN ? NGINA_CONTACT : '',
   address: { street: '', locality: 'Diani Beach', region: 'Kwale County', postalCode: '', country: 'KE', lat: -4.3167, lng: 39.5833, googleMapsUrl: '', showMap: true },
   // No fixed office hours: guests from every time zone can enquire any time.
   hours: [] as { days: string[]; opens: string; closes: string }[],
@@ -28,7 +37,8 @@ export const sampleSettings = {
   mpesa: { paybill: '', till: '' },
   paymentNote: '',
   social: [] as { platform: string; url: string }[],
-  trust: [
+  // placeholders for the operator's real licences (numbers left empty); a showcase holds none, so shows none
+  trust: (SHOWCASE ? [] : [
     {
       name: 'Tour operator licence', kind: 'licence', issuer: 'Tourism Regulatory Authority (TRA)', number: '', sample: true,
       url: 'https://www.tourismauthority.go.ke/',
@@ -48,7 +58,7 @@ export const sampleSettings = {
       url: 'https://www.ecotourismkenya.org/',
       description: 'Independent recognition of responsible tourism practice and of our guides\' professional training.',
     },
-  ],
+  ]) as { name: string; kind: string; issuer: string; number: string; sample: boolean; url?: string; description: string }[],
   reviews: {
     delayDays: 2,
     reminderDays: 7,
@@ -58,16 +68,16 @@ export const sampleSettings = {
       { name: 'SafariBookings', url: '', enabled: true },
     ],
   },
-  notifications: { teamEmails: 'cngina35@gmail.com' },
+  notifications: { teamEmails: OWN ? 'cngina35@gmail.com' : '' },
   search: {
     siteName: '',
     homeTitle: '',
-    alternateName: 'Ngina Safaris',
+    alternateName: OWN ? 'Ngina Safaris' : SHORT,
     defaultDescription: 'Diani Beach tour operator: safaris to Tsavo, Amboseli and the Maasai Mara, Kisite-Mpunguti dhow days, Lamu, Mombasa and Mount Kenya treks.',
     googleVerification: '',
     bingVerification: '',
     allowAiCrawlers: true,
-    hideFromSearch: false,
+    hideFromSearch: SHOWCASE,
   },
   defaultDepositPercent: 30,
 }
@@ -531,7 +541,7 @@ export const sampleExperiences = [
 ] as const
 
 export const sampleAuthor = {
-  name: 'The Ngina guiding team', slug: 'ngina-team', role: 'Guides and planners based in Diani Beach',
+  name: `The ${SHORT} guiding team`, slug: OWN ? 'ngina-team' : 'guiding-team', role: 'Guides and planners based in Diani Beach',
   bio: 'Written by our Diani-based planning team. Replace this with real bios of your guides: their names, years of experience and specialities.',
   expertise: ['Kenyan safaris', 'Swahili coast'], qualifications: [] as string[],
 }
@@ -671,10 +681,10 @@ const legal = (title: string, paras: (string | { h2: string } | { ul: string[] }
 export const samplePages = [
   {
     title: 'Our story', slug: 'our-story',
-    hero: { eyebrow: 'Diani Beach, Kenya', statement: 'Born on the coast, at home in the wild.', emphasis: 'wild', intro: 'Ngina Trails and Safaris is a small team based in Diani Beach. This page is sample content: tell your own story here.', tone: 'night' },
+    hero: { eyebrow: 'Diani Beach, Kenya', statement: 'Born on the coast, at home in the wild.', emphasis: 'wild', intro: `${NAME} is a small team based in Diani Beach. This page is sample content: tell your own story here.`, tone: 'night' },
     layout: [
       { blockType: 'statement', eyebrow: '01 · Where we are', text: 'We plan every journey from Diani, where the reef meets the forest.', emphasis: 'Diani', tone: 'cream' },
-      { blockType: 'textMedia', eyebrow: '02 · How we travel', heading: 'Small groups, private vehicles, people we know.', body: 'We work with drivers, guides, lodges and boat crews we have travelled with ourselves. Replace this with your own story: how Ngina started and what you care about.', imageSide: 'right', tone: 'coast' },
+      { blockType: 'textMedia', eyebrow: '02 · How we travel', heading: 'Small groups, private vehicles, people we know.', body: `We work with drivers, guides, lodges and boat crews we have travelled with ourselves. Replace this with your own story: how ${SHORT} started and what you care about.`, imageSide: 'right', tone: 'coast' },
       { blockType: 'statement', eyebrow: '03 · What we believe', text: 'Travel should leave the coast and the parks better than we found them.', emphasis: 'better', tone: 'safari' },
       { blockType: 'cta', heading: 'Plan a journey with us', body: 'Tell us what you would love to see.', label: 'Plan your trip', href: '/plan-your-trip', ctaId: 'story-cta', tone: 'night' },
     ],
@@ -728,7 +738,7 @@ export const samplePages = [
         faq('How much does the Kenya eTA cost?', 'A standard single-entry eTA costs US$30, and a transit eTA US$20, according to the official portal (checked November 2026).'),
         faq('How long does a Kenya eTA take?', 'Usually about 3 working days. The portal recommends applying at least 2 weeks before you travel.'),
         faq('Do East African citizens need an eTA?', 'Citizens of East African Community countries are listed as exempt for stays of up to 180 days. Check the official portal for your nationality.'),
-        faq('Can Ngina apply for my eTA?', 'Each traveller applies on the official website or app. We send you the itinerary and accommodation confirmation you need to attach.'),
+        faq(`Can ${SHORT} apply for my eTA?`, 'Each traveller applies on the official website or app. We send you the itinerary and accommodation confirmation you need to attach.'),
       ] },
       { blockType: 'cta', heading: 'Plan your trip, and we will send what you need.', label: 'Plan your trip', href: '/plan-your-trip', ctaId: 'eta-cta', tone: 'safari' },
     ],
@@ -740,7 +750,7 @@ export const samplePages = [
   },
   ...[
     legal('Privacy policy', [
-      'SAMPLE TEXT: have this reviewed by a lawyer before launch. This policy explains how Ngina Trails and Safaris ("we") handles personal data under the Kenya Data Protection Act, 2019 and, for visitors from Europe, the GDPR.',
+      `SAMPLE TEXT: have this reviewed by a lawyer before launch. This policy explains how ${NAME} ("we") handles personal data under the Kenya Data Protection Act, 2019 and, for visitors from Europe, the GDPR.`,
       { h2: 'What we collect' },
       { ul: ['Details you give us: name, email, phone, country, travel dates and preferences, and messages.', 'Booking details for the people travelling, limited to what the trip requires.', 'Payment confirmations from our payment provider (we never see or store full card numbers).', 'Basic analytics only if you accept them in the cookie banner.'] },
       { h2: 'Why we use it' },

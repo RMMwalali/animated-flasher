@@ -18,7 +18,7 @@ import { fontVars } from '@/lib/fonts'
 import { clampText } from '@/lib/seo/text'
 import { JsonLd, travelAgency, website } from '@/lib/seo/jsonld'
 import './globals.css'
-import { brandCss, brandFrom, brandPlace } from '@/lib/brand'
+import { brandCss, brandFrom, brandPlace, SHOWCASE } from '@/lib/brand'
 
 /** Site-wide search settings, all editable in Business settings → Search & Google. */
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
       google: s.search.googleVerification || undefined,
       other: s.search.bingVerification ? { 'msvalidate.01': s.search.bingVerification } : undefined,
     },
-    robots: s.search.hideFromSearch ? { index: false, follow: false } : undefined,
+    robots: s.search.hideFromSearch || SHOWCASE ? { index: false, follow: false } : undefined,
     openGraph: { siteName: name, locale: 'en_KE', images: s.search.shareImage?.url ? [{ url: s.search.shareImage.url, width: 1200, height: 630 }] : undefined },
   }
 }

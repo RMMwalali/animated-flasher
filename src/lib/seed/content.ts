@@ -66,11 +66,12 @@ export async function seedContent(payload: Payload, opts: SeedOptions): Promise<
 
   // ---------- globals ----------
   const settings = await payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })
-  const settingsEmpty = !settings.trust?.length && !settings.email && !settings.phone
+  const home = await payload.findGlobal({ slug: 'home', depth: 0, overrideAccess: true })
+  // untouched = no contacts or licences yet and the Home page never set up (a showcase has no licences)
+  const settingsEmpty = !settings.trust?.length && !settings.email && !settings.phone && !home.heroStatement
   if (opts.overwriteGlobals || settingsEmpty) {
     await payload.updateGlobal({ slug: 'site-settings', data: S.sampleSettings as any, overrideAccess: true, context: ctx })
   }
-  const home = await payload.findGlobal({ slug: 'home', depth: 0, overrideAccess: true })
   if (opts.overwriteGlobals || !home.heroStatement) {
     const { stage, coast, safari, ...homeRest } = S.sampleHome
     await payload.updateGlobal({
