@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { SHOWCASE } from '@/lib/brand'
 import { TYPE_META } from '@/components/journeys/TripIndexPage'
 import { getDestinations, getPages, getPosts, getTrips } from '@/lib/content'
 import { env } from '@/lib/env'
@@ -10,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [trips, destinations, posts, pages] = await Promise.all([getTrips(), getDestinations(), getPosts(), getPages()])
   const listed = (x: { seo?: { noIndex?: boolean | null } }) => !x.seo?.noIndex
   // fixed sections of the site; content pages (Our story, eTA guide, legal…) come from the CMS below
-  const statics = ['/', '/safaris', '/coastal-tours', '/walking-and-mountain', '/destinations', '/wildlife', '/experiences', '/when-to-go', '/blog', '/plan-your-trip', '/contact', '/licences']
+  const statics = ['/', '/safaris', '/coastal-tours', '/walking-and-mountain', '/destinations', '/wildlife', '/experiences', '/when-to-go', '/blog', '/plan-your-trip', '/contact', ...(SHOWCASE ? [] : ['/licences'])]
   const authors = [...new Map(posts.map((p) => [p.author.slug, p])).values()]
   const entries: MetadataRoute.Sitemap = [
     ...statics.map((p) => ({ url: u(p), changeFrequency: 'weekly' as const, priority: p === '/' ? 1 : 0.8 })),

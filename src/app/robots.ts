@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { getSettings } from '@/lib/content'
 import { env } from '@/lib/env'
+import { SHOWCASE } from '@/lib/brand'
 
 export const revalidate = 3600
 
@@ -9,12 +10,13 @@ const AI = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User
 
 /**
  * Search engines and AI assistants are welcome; private areas are not.
- * Both switches live in Business settings → Search & Google.
+ * Both switches live in Business settings → Search & Google. A showcase
+ * (demonstration) installation is always hidden.
  */
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const s = await getSettings()
   const disallow = ['/admin', '/api/', '/pay/', '/trip/', '/quote/', '/review/']
-  if (s.search.hideFromSearch) return { rules: [{ userAgent: '*', disallow: '/' }] }
+  if (s.search.hideFromSearch || SHOWCASE) return { rules: [{ userAgent: '*', disallow: '/' }] }
   const aiRule = s.search.allowAiCrawlers ? { allow: '/', disallow } : { disallow: '/' }
   return {
     rules: [

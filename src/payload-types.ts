@@ -2628,7 +2628,7 @@ export interface SiteSetting {
      */
     logo?: (number | null) | Media;
     /**
-     * Optional: a light version for the dark header and footer.
+     * A light version for the dark header and footer. Without one, your logo sits on a small cream panel there.
      */
     logoOnDark?: (number | null) | Media;
     /**

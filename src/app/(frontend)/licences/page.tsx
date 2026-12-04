@@ -7,7 +7,8 @@ import { getSettings } from '@/lib/content'
 import { env } from '@/lib/env'
 import { JsonLd } from '@/lib/seo/jsonld'
 import { pageMeta } from '@/lib/seo/meta'
-import { brandFrom } from '@/lib/brand'
+import { notFound } from 'next/navigation'
+import { brandFrom, SHOWCASE } from '@/lib/brand'
 import { KIND_LABEL, visibleTrust } from '@/lib/trust'
 
 export const revalidate = 3600
@@ -21,6 +22,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function LicencesPage() {
+  // a demonstration operator holds no licences, so it never claims to be registered
+  if (SHOWCASE) notFound()
   const s = await getSettings()
   const items = visibleTrust(s)
   const org = new URL('/#organization', env.SITE_URL).toString()

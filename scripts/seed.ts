@@ -24,6 +24,7 @@ const { randomBytes } = await import('node:crypto')
 const { getPayload } = await import('payload')
 const { default: config } = await import('../src/payload.config')
 const S = await import('../src/content/sample')
+const { BRAND_DEFAULTS } = await import('../src/lib/brand')
 const { photos } = await import('../src/content/photos')
 const path = await import('node:path')
 
@@ -63,8 +64,8 @@ async function seedUser(email: string, envVar: string, data: Record<string, unkn
   return user
 }
 const adminEmail = process.env.SEED_ADMIN_EMAIL ?? 'admin@ngina.local'
-const admin = await seedUser(adminEmail, 'SEED_ADMIN_PASSWORD', { name: 'Ngina Admin', roles: ['admin'], takesNewLeads: true })
-const agent = await seedUser('sales@ngina.local', 'SEED_SALES_PASSWORD', { name: 'Amani (sample agent)', roles: ['sales'], title: 'Safari planner', signature: 'Amani\nNgina Trails and Safaris · Diani Beach, Kenya' })
+const admin = await seedUser(adminEmail, 'SEED_ADMIN_PASSWORD', { name: `${BRAND_DEFAULTS.short} Admin`, roles: ['admin'], takesNewLeads: true })
+const agent = await seedUser('sales@ngina.local', 'SEED_SALES_PASSWORD', { name: 'Amani (sample agent)', roles: ['sales'], title: 'Safari planner', signature: `Amani\n${BRAND_DEFAULTS.name} · ${BRAND_DEFAULTS.town}, ${BRAND_DEFAULTS.country}` })
 await seedUser('editor@ngina.local', 'SEED_EDITOR_PASSWORD', { name: 'Content editor (sample)', roles: ['editor'], takesNewLeads: false })
 log(`team ready (admin: ${adminEmail})`)
 if (created.length) log(`new logins (shown once, store them safely):\n  ${created.join('\n  ')}`)

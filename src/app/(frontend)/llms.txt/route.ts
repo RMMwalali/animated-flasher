@@ -2,6 +2,7 @@ import { TYPE_META } from '@/components/journeys/TripIndexPage'
 import { getDestinations, getPosts, getSettings, getTrips } from '@/lib/content'
 import { env } from '@/lib/env'
 import { visibleTrust } from '@/lib/trust'
+import { SHOWCASE } from '@/lib/brand'
 import { brandFrom } from '@/lib/brand'
 
 export const revalidate = 3600
@@ -34,7 +35,7 @@ export async function GET() {
     '',
     '## Optional',
     `- [Plan your trip / request to book](${u('/plan-your-trip')})`,
-    `- [Licences & memberships](${u('/licences')})`,
+    ...(SHOWCASE ? [] : [`- [Licences & memberships](${u('/licences')})`]),
     `- [Sitemap](${u('/sitemap.xml')})`,
   ]
   return new Response(lines.join('\n') + '\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } })
