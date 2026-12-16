@@ -1,6 +1,8 @@
 import type { CollectionConfig } from 'payload'
 import type { Condition } from 'payload'
+import { APIError } from 'payload'
 import { admins, isAdmin, ROLES } from '@/access'
+import { firstAccountRefusal } from '@/lib/security/first-account'
 
 /** Hide a field on the first-account screen (no one logged in yet): sign-up asks only name, email and password. */
 const signedIn: Condition = (_data, _sibling, { user }) => Boolean(user)
@@ -68,7 +70,15 @@ export const Users: CollectionConfig = {
         // First user ever becomes admin automatically.
         if (operation === 'create') {
           const { totalDocs } = await req.payload.count({ collection: 'users', req, overrideAccess: true })
-          if (totalDocs === 0) data.roles = ['admin']
+          if (totalDocs === 0) {
+            // Scripts on the server (seed, setup) use the local API and are trusted;
+            // the public "Create first user" screen must match OWNER_EMAIL.
+            if (req.payloadAPI !== 'local') {
+              const refusal = firstAccountRefusal(data.email, process.env)
+              if (refusal) throw new APIError(refusal, 403, null, true)
+            }
+            data.roles = ['admin']
+          }
         }
         return data
       },
