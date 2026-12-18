@@ -1,4 +1,5 @@
 import type { FullConfig } from '@playwright/test'
+import { seedEmails } from '../../src/lib/seed/users'
 
 /**
  * Signs in as the seeded admin once for the whole run. Tests share this one
@@ -12,7 +13,7 @@ export default async function globalSetup(config: FullConfig) {
   const res = await fetch(new URL('/api/users/login', baseURL), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: process.env.E2E_ADMIN_EMAIL ?? 'admin@ngina.local', password }),
+    body: JSON.stringify({ email: process.env.E2E_ADMIN_EMAIL ?? seedEmails().admin, password }),
   })
   if (!res.ok) throw new Error(`E2E admin login failed: ${res.status} ${await res.text()}`)
   process.env.E2E_ADMIN_TOKEN = ((await res.json()) as { token: string }).token

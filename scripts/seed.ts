@@ -3,7 +3,7 @@
  * that already exists (matched by slug / email). Run: `pnpm seed`
  *   --reset         delete existing sample content first
  *   --keep-globals  do not overwrite Home page / Business settings
- * Logins: SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD (and optional SEED_SALES_PASSWORD,
+ * Logins: SEED_ADMIN_EMAIL (default admin@<brand short name>.local, see src/lib/seed/users.ts) / SEED_ADMIN_PASSWORD (and optional SEED_SALES_PASSWORD,
  * SEED_EDITOR_PASSWORD). Any password not provided is generated randomly and
  * printed once, only when that user is first created. Nothing is hardcoded.
  *
@@ -25,6 +25,7 @@ const { getPayload } = await import('payload')
 const { default: config } = await import('../src/payload.config')
 const S = await import('../src/content/sample')
 const { BRAND_DEFAULTS } = await import('../src/lib/brand')
+const { seedEmails } = await import('../src/lib/seed/users')
 const { photos } = await import('../src/content/photos')
 const path = await import('node:path')
 
@@ -63,10 +64,11 @@ async function seedUser(email: string, envVar: string, data: Record<string, unkn
   created.push(fromEnv ? `${email} (from ${envVar})` : `${email}  generated: ${generated}`)
   return user
 }
-const adminEmail = process.env.SEED_ADMIN_EMAIL ?? 'admin@ngina.local'
+const emails = seedEmails()
+const adminEmail = emails.admin
 const admin = await seedUser(adminEmail, 'SEED_ADMIN_PASSWORD', { name: `${BRAND_DEFAULTS.short} Admin`, roles: ['admin'], takesNewLeads: true })
-const agent = await seedUser('sales@ngina.local', 'SEED_SALES_PASSWORD', { name: 'Amani (sample agent)', roles: ['sales'], title: 'Safari planner', signature: `Amani\n${BRAND_DEFAULTS.name} · ${BRAND_DEFAULTS.town}, ${BRAND_DEFAULTS.country}` })
-await seedUser('editor@ngina.local', 'SEED_EDITOR_PASSWORD', { name: 'Content editor (sample)', roles: ['editor'], takesNewLeads: false })
+const agent = await seedUser(emails.sales, 'SEED_SALES_PASSWORD', { name: 'Amani (sample agent)', roles: ['sales'], title: 'Safari planner', signature: `Amani\n${BRAND_DEFAULTS.name} · ${BRAND_DEFAULTS.town}, ${BRAND_DEFAULTS.country}` })
+await seedUser(emails.editor, 'SEED_EDITOR_PASSWORD', { name: 'Content editor (sample)', roles: ['editor'], takesNewLeads: false })
 log(`team ready (admin: ${adminEmail})`)
 if (created.length) log(`new logins (shown once, store them safely):\n  ${created.join('\n  ')}`)
 

@@ -33,7 +33,7 @@ pnpm seed               # sample content + demo CRM data + admin user
 pnpm dev                # http://localhost:3000 and http://localhost:3000/admin
 ```
 
-The seed creates `admin@ngina.local`, a sample sales agent and a content editor. Passwords come from `SEED_ADMIN_PASSWORD` / `SEED_SALES_PASSWORD` / `SEED_EDITOR_PASSWORD`; any you leave blank are generated randomly and printed once in the seed output. No login is hardcoded.
+The seed creates an admin (`SEED_ADMIN_EMAIL`, default `admin@ngina.local`, or `admin@<short-name>.local` when `NEXT_PUBLIC_BRAND_NAME` is set), a sample sales agent and a content editor on the same domain. Passwords come from `SEED_ADMIN_PASSWORD` / `SEED_SALES_PASSWORD` / `SEED_EDITOR_PASSWORD`; any you leave blank are generated randomly and printed once in the seed output. No login is hardcoded.
 
 ### With Docker Compose (single VPS)
 

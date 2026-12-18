@@ -45,7 +45,8 @@ const COUNTRIES: Record<string, string> = { KE: 'Kenya', TZ: 'Tanzania', UG: 'Ug
 
 export const BRAND_DEFAULTS: Brand = {
   name: process.env.NEXT_PUBLIC_BRAND_NAME || 'Ngina Trails and Safaris',
-  short: process.env.NEXT_PUBLIC_BRAND_SHORT_NAME || 'Ngina',
+  // like brandFrom: another brand without a short name uses its first word, never "Ngina"
+  short: process.env.NEXT_PUBLIC_BRAND_SHORT_NAME || (process.env.NEXT_PUBLIC_BRAND_NAME ? process.env.NEXT_PUBLIC_BRAND_NAME.trim().split(/\s+/)[0]! : 'Ngina'),
   town: process.env.NEXT_PUBLIC_BRAND_TOWN || 'Diani Beach',
   country: 'Kenya',
   builtInLogo: !process.env.NEXT_PUBLIC_BRAND_NAME,

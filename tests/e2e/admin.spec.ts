@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { seedEmails } from '../../src/lib/seed/users'
 
-const email = process.env.E2E_ADMIN_EMAIL ?? 'admin@ngina.local'
+const email = process.env.E2E_ADMIN_EMAIL ?? seedEmails().admin
 const password = process.env.E2E_ADMIN_PASSWORD ?? process.env.SEED_ADMIN_PASSWORD
 
 test('admin can log in and sees the overview', async ({ page }) => {
